@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reset your password · Scholia</title>
+<meta name="description" content="Scholia account access: create a free account, verify your email and download the Scholia demo.">
+<link rel="canonical" href="https://almp.investmentsbymp.com/reset.html">
+<meta name="theme-color" content="#f6efe1">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Scholia">
+<meta property="og:title" content="Reset your password · Scholia">
+<meta property="og:description" content="Scholia account access: create a free account, verify your email and download the Scholia demo.">
+<meta property="og:url" content="https://almp.investmentsbymp.com/reset.html">
+<meta property="og:image" content="https://almp.investmentsbymp.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Reset your password · Scholia">
+<meta name="twitter:description" content="Scholia account access: create a free account, verify your email and download the Scholia demo.">
+<meta name="twitter:image" content="https://almp.investmentsbymp.com/og-image.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<meta name="robots" content="noindex">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="brand" href="index.html" aria-label="Scholia home"><img src="favicon.svg" alt="" width="32" height="32">Scholia</a>
+    <nav aria-label="Primary">
+      <ul class="nav-links" id="navlinks">
+        <li><a href="index.html#features">Features</a></li>
+        <li><a href="index.html#how">How it works</a></li>
+        <li><a href="index.html#pricing">Pricing</a></li>
+        <li><a href="index.html#universities">Universities</a></li>
+        <li><a href="index.html#faq">FAQ</a></li>
+      </ul>
+    </nav>
+    <div class="nav-cta" id="navcta">
+      <a class="btn btn-ghost" href="login.html">Log in</a>
+      <a class="btn btn-primary" href="signup.html">Create free account</a>
+    </div>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="navlinks" aria-label="Open menu">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg>
+    </button>
+  </div>
+</header>
+<main id="main" class="auth-main">
+  <aside class="auth-aside" aria-hidden="true">
+    <a class="brand" href="index.html" style="color:#fbf6ea"><img src="favicon.svg" alt="" width="32" height="32">Scholia</a>
+    <div>
+      <blockquote>“Every word weighed, every form parsed, every parallel within reach.”</blockquote>
+      <p class="cite">The offline study desk for historical academics and translators.</p>
+    </div>
+    <ul>
+      <li>✦ Free demo — no credit card</li>
+      <li>✦ Concordance, morphology &amp; Greek AutoScan</li>
+      <li>✦ Windows &amp; macOS</li>
+    </ul>
+  </aside>
+  <div class="auth-panel">
+    <div class="auth-card">
+
+      <span class="eyebrow">Account recovery</span>
+      <h1 style="margin-top:12px">Reset your password</h1>
+      <p class="muted" id="reset-intro">Enter your email and we'll send a 6-digit reset code.</p>
+      <div id="alert" class="alert" role="alert" aria-live="polite" hidden></div>
+      <form id="reset-request-form" novalidate>
+        <div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required inputmode="email"></div>
+        <button class="btn btn-primary btn-lg btn-block" type="submit">Send reset code</button>
+      </form>
+      <form id="reset-confirm-form" novalidate hidden>
+        <div class="field"><label for="otp">Reset code</label><input class="otp" id="otp" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required placeholder="••••••"></div>
+        <div class="field"><label for="password">New password</label><input id="password" name="password" type="password" autocomplete="new-password" required minlength="8"></div>
+        <button class="btn btn-primary btn-lg btn-block" type="submit">Set new password</button>
+      </form>
+      <p class="auth-alt"><a href="login.html">Back to log in</a></p>
+    </div>
+  </div>
+</main>
+<script src="auth.js" defer></script>
+<script src="site.js" defer></script>
+</body>
+</html>
