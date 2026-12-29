@@ -20,6 +20,64 @@
     window.ScholiaAuth.signOut().catch(function () {}).then(function () { location.replace('index.html'); });
   });
 
+  function showBox(id, kind, msg) {
+    var a = $(id);
+    if (!a) return;
+    a.className = 'alert alert-' + kind;
+    a.hidden = false;
+    a.textContent = msg;
+  }
+
+  function signOutAll(btn) {
+    if (!window.confirm('Sign out of all devices? This also signs you out of this browser.')) return;
+    if (btn) btn.disabled = true;
+    window.ScholiaAuth.signOutAll()
+      .catch(function () { return window.ScholiaAuth.signOut(); })
+      .then(function () { location.replace('index.html'); });
+  }
+
+  if ($('logout-all')) {
+    $('logout-all').addEventListener('click', function () { signOutAll(this); });
+  }
+  if ($('logout-all-panel')) {
+    $('logout-all-panel').addEventListener('click', function () { signOutAll(this); });
+  }
+
+  var del = $('delete-form');
+  if (del) {
+    del.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var pw = ($('delete-password') && $('delete-password').value) || '';
+      if (!pw) return showBox('delete-alert', 'error', 'Enter your password to delete this account.');
+      if (!window.confirm('Delete your Scholia account permanently? This cannot be undone.')) return;
+      var btn = del.querySelector('button[type=submit]');
+      if (btn) { btn.disabled = true; btn.dataset.label = btn.textContent; btn.textContent = 'Deleting…'; }
+      window.ScholiaAuth.deleteUser(pw).then(function (r) {
+        if (r.ok) {
+          return window.ScholiaAuth.signOut().catch(function () {}).then(function () {
+            location.replace('index.html');
+          });
+        }
+        if (btn) { btn.disabled = false; btn.textContent = btn.dataset.label || 'Delete my account'; }
+        if (r.status === 404 || r.status === 501) {
+          return showBox(
+            'delete-alert',
+            'error',
+            'Self-serve deletion is not available right now. Email marco.poloni@investmentsbymp.com from your account address and we will delete the account.'
+          );
+        }
+        if (r.status === 401 || r.status === 403) {
+          return showBox('delete-alert', 'error', 'Could not delete the account. Check your password and try again.');
+        }
+        var msg = (r.data && r.data.message) || 'Could not delete the account. Please try again.';
+        showBox('delete-alert', 'error', msg);
+      }).catch(function () {
+        if (btn) { btn.disabled = false; btn.textContent = btn.dataset.label || 'Delete my account'; }
+        showBox('delete-alert', 'error', 'Could not reach the account service. Check your connection and try again.');
+      });
+    });
+  }
+
   function fmtSize(n) {
     if (!n && n !== 0) return '—';
     if (n < 1024 * 1024) return (n / 1024).toFixed(0) + ' KB';

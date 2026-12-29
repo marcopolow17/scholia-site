@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://almp.investmentsbymp.com/launcher.html">
 <meta name="theme-color" content="#f3eee6">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; img-src 'self' data: https:; media-src 'self' blob:; font-src 'self' https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self'; connect-src 'self' https://ep-young-forest-bo0vurlf.neonauth.c-11.us-east-2.aws.neon.tech https://api.github.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; img-src 'self' data: https:; media-src 'self' blob:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https://ep-young-forest-bo0vurlf.neonauth.c-11.us-east-2.aws.neon.tech https://api.github.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com;">
 <meta name="robots" content="noindex">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
@@ -49,6 +49,7 @@
       <div class="user-chip">
         <span id="user-email" class="skeleton">Signed in</span>
         <button class="btn btn-ghost" type="button" id="logout" style="padding:7px 12px">Sign out</button>
+        <button class="btn btn-ghost" type="button" id="logout-all" style="padding:7px 12px">Sign out of all devices</button>
       </div>
     </div>
 
@@ -122,6 +123,27 @@
           <li>Alternatively, right-click (Control-click) Scholia in Applications, choose <strong>Open</strong>, then <strong>Open</strong> again.</li>
           <li>Launch Scholia and sign in with this same account. You only need Gatekeeper approval once.</li>
         </ol>
+      </section>
+    </div>
+
+    <div class="account-security">
+      <section class="panel" aria-labelledby="sessions-h">
+        <h3 id="sessions-h">Sessions</h3>
+        <p class="muted small">Sign out of every browser and device where this account is logged in. This also signs you out of this browser.</p>
+        <div id="session-alert" class="alert" role="alert" aria-live="polite" hidden></div>
+        <button class="btn btn-ghost" type="button" id="logout-all-panel">Sign out of all devices</button>
+      </section>
+      <section class="panel" aria-labelledby="delete-h">
+        <h3 id="delete-h">Delete my account</h3>
+        <p class="muted small">Permanently delete this Scholia account. Enter your password to confirm. If self-serve deletion is unavailable, email <a href="mailto:marco.poloni@investmentsbymp.com">marco.poloni@investmentsbymp.com</a> from your account address and we will delete the account.</p>
+        <div id="delete-alert" class="alert" role="alert" aria-live="polite" hidden></div>
+        <form id="delete-form" novalidate>
+          <div class="field">
+            <label for="delete-password">Password</label>
+            <input id="delete-password" name="password" type="password" autocomplete="current-password" required>
+          </div>
+          <button class="btn btn-danger" type="submit">Delete my account</button>
+        </form>
       </section>
     </div>
   </div>
