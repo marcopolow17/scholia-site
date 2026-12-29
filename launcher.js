@@ -125,19 +125,48 @@
     $(os + '-sha').classList.remove('skeleton');
     var b = $(os + '-btn');
     b.setAttribute('aria-disabled', 'true'); b.removeAttribute('href');
-    b.textContent = os === 'win' ? 'Windows build coming soon' : 'macOS build coming soon';
+    b.textContent = 'Coming soon / build in progress';
     setHashCmd(os, null);
     if (os === 'mac') setMacArch('macOS 12 or later');
   }
+
+  /* Fail-safe: only enable a download when URL, positive size, and SHA-256 are all real. */
+  function isPublishedAsset(a) {
+    if (!a || !a.name) return false;
+    var url = typeof a.browser_download_url === 'string' ? a.browser_download_url.trim() : '';
+    if (!/^https:\/\//i.test(url)) return false;
+    if (!(typeof a.size === 'number' && a.size > 0)) return false;
+    return true;
+  }
+  function isValidSha(sha) {
+    return typeof sha === 'string' && /^[a-f0-9]{64}$/i.test(sha);
+  }
+
   function ready(os, asset, version, sha) {
     setMeta(os + '-meta', version, asset.name, fmtSize(asset.size));
-    $(os + '-sha').textContent = sha || 'Not published for this file';
+    $(os + '-sha').textContent = sha;
     $(os + '-sha').classList.remove('skeleton');
     var b = $(os + '-btn');
     b.removeAttribute('aria-disabled'); b.href = asset.browser_download_url; b.rel = 'noopener';
     b.textContent = os === 'win' ? 'Download for Windows' : 'Download for macOS';
     setHashCmd(os, asset.name);
     if (os === 'mac') setMacArch(macArchLabel(asset));
+  }
+
+  function resolveOs(os, asset, version, assets) {
+    if (!isPublishedAsset(asset)) {
+      pending(os, version);
+      return Promise.resolve(false);
+    }
+    var embedded = digestOf(asset);
+    return (embedded ? Promise.resolve(embedded) : shaFromAsset(assets, asset.name)).then(function (sha) {
+      if (!isValidSha(sha)) {
+        pending(os, version);
+        return false;
+      }
+      ready(os, asset, version, sha.toLowerCase());
+      return true;
+    });
   }
 
   function shaFromAsset(assets, fileName) {
@@ -201,28 +230,22 @@
     var win = pickWinAsset(assets);
     var mac = pickMacAsset(assets);
 
-    if (!win && !mac) {
-      $('pending').hidden = false;
-      pending('win', version); pending('mac', version);
-    } else {
-      if (win) {
-        var ws = digestOf(win);
-        (ws ? Promise.resolve(ws) : shaFromAsset(assets, win.name)).then(function (s) { ready('win', win, version, s); });
-      } else pending('win', version);
-      if (mac) {
-        var ms = digestOf(mac);
-        (ms ? Promise.resolve(ms) : shaFromAsset(assets, mac.name)).then(function (s) { ready('mac', mac, version, s); });
-      } else pending('mac', version);
-      if (!win || !mac) $('pending').hidden = false;
-      else $('pending').hidden = true;
-    }
+    Promise.all([
+      resolveOs('win', win, version, assets),
+      resolveOs('mac', mac, version, assets)
+    ]).then(function (states) {
+      var bothReady = states[0] && states[1];
+      $('pending').hidden = !!bothReady;
+    });
 
     if (rel) {
-      $('release-line').textContent = (rel.name || rel.tag_name) + (rel.published_at ? ' · published ' + fmtDate(rel.published_at) : '');
+      var when = rel.published_at ? ' · published ' + fmtDate(rel.published_at) : ' · not published yet';
+      $('release-line').textContent = (rel.name || rel.tag_name || 'Release') + when;
       $('notes').textContent = (rel.body && rel.body.trim()) || 'No release notes yet.';
     } else {
       $('release-line').textContent = 'No release published yet.';
       $('notes').textContent = 'Release notes will appear here with the first demo build.';
+      $('pending').hidden = false;
     }
   }
 

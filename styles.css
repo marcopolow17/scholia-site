@@ -201,6 +201,7 @@ ul, ol { margin: 0 0 1em; }
   transition: color 0.15s var(--ease);
 }
 .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--ink); }
+.nav-mobile-only { display: none; }
 .nav-cta { display: flex; align-items: center; gap: 10px; }
 .menu-btn {
   display: none; background: var(--surface); border: 1px solid var(--line);
@@ -711,6 +712,7 @@ details p { margin: 12px 0 0; color: var(--slate); }
   .nav-links.open { display: flex; }
   .nav-links li { width: 100%; }
   .nav-links a { display: block; padding: 12px 0; }
+  .nav-mobile-only { display: list-item; }
   .menu-btn { display: inline-flex; }
   .nav-cta .btn-ghost { display: none; }
   section { padding: 56px 0; }

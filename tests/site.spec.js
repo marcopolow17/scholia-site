@@ -123,6 +123,36 @@ test.describe('Marketing pages', () => {
     expect(body).toContain(CONTACT);
   });
 
+  test('FAQ and trust copy stay honest about downloads and account wording', async ({ page }) => {
+    await page.goto('/');
+    // textContent includes closed <details> answers; innerText does not.
+    const faqText = await page.locator('#faq').textContent();
+    expect(faqText).not.toMatch(/published openly/i);
+    expect(faqText).toMatch(/open soon after final testing/i);
+    const trust = await page.locator('#security').innerText();
+    expect(trust).not.toMatch(/Neon Auth/i);
+    expect(trust).toMatch(/secure account service/i);
+  });
+
+  test('mobile menu includes Log in', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await page.getByRole('button', { name: /open menu/i }).click();
+    const menuLogin = page.locator('#navlinks [data-nav-login]');
+    await expect(menuLogin).toBeVisible();
+    await expect(menuLogin).toHaveText(/log in/i);
+    await expect(menuLogin).toHaveAttribute('href', 'login.html');
+  });
+
+  test('legal pages do not say Neon Auth to visitors', async ({ page }) => {
+    for (const path of ['/privacy.html', '/terms.html']) {
+      await page.goto(path);
+      const body = await page.locator('main').innerText();
+      expect(body).not.toMatch(/Neon Auth/i);
+      expect(body).toMatch(/secure account service/i);
+    }
+  });
+
   test('terms cover acceptable use, termination, and demo resets', async ({ page }) => {
     await page.goto('/terms.html');
     const body = await page.locator('main').innerText();
