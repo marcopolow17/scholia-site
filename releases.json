@@ -1,0 +1,58 @@
+{
+  "updatedAt": "2026-12-29T00:00:00Z",
+  "releases": [
+    {
+      "tag_name": "v1.0.0-demo",
+      "name": "v1.0.0-demo",
+      "draft": false,
+      "published_at": "2026-12-28T12:00:00Z",
+      "body": "Demo installers for Windows and macOS.",
+      "assets": [
+        {
+          "name": "Scholia_1.0.0_x64-setup.exe",
+          "size": 0,
+          "browser_download_url": "https://github.com/marcopolow17/scholia-site/releases/download/v1.0.0-demo/Scholia_1.0.0_x64-setup.exe"
+        },
+        {
+          "name": "Scholia_1.0.0_x64-setup.exe.sha256",
+          "size": 0,
+          "browser_download_url": "https://github.com/marcopolow17/scholia-site/releases/download/v1.0.0-demo/Scholia_1.0.0_x64-setup.exe.sha256"
+        },
+        {
+          "name": "Scholia_1.0.0_x64.msi",
+          "size": 0,
+          "browser_download_url": "https://github.com/marcopolow17/scholia-site/releases/download/v1.0.0-demo/Scholia_1.0.0_x64.msi"
+        },
+        {
+          "name": "Scholia_1.0.0_aarch64.dmg",
+          "size": 0,
+          "browser_download_url": "https://github.com/marcopolow17/scholia-site/releases/download/v1.0.0-demo/Scholia_1.0.0_aarch64.dmg"
+        },
+        {
+          "name": "Scholia_1.0.0_aarch64.dmg.sha256",
+          "size": 0,
+          "browser_download_url": "https://github.com/marcopolow17/scholia-site/releases/download/v1.0.0-demo/Scholia_1.0.0_aarch64.dmg.sha256"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "size": 0,
+          "browser_download_url": "https://github.com/marcopolow17/scholia-site/releases/download/v1.0.0-demo/SHA256SUMS.txt"
+        }
+      ]
+    },
+    {
+      "tag_name": "packs-v1",
+      "name": "packs-v1",
+      "draft": false,
+      "published_at": "2026-12-29T12:00:00Z",
+      "body": "Content packs only — no installers.",
+      "assets": [
+        {
+          "name": "example.pack",
+          "size": 0,
+          "browser_download_url": "https://github.com/marcopolow17/scholia-site/releases/download/packs-v1/example.pack"
+        }
+      ]
+    }
+  ]
+}

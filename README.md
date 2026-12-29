@@ -18,7 +18,9 @@ Static marketing site, free account sign-up with email verification, and a gated
 | `verify.html` | 6-digit code **and** verification-link callback |
 | `login.html` / `reset.html` | Log in / password reset |
 | `launcher.html` | Account + downloads (Windows/Mac, checksums) |
-| `videos.json` | Demo video manifest (`/media/` or YouTube) |
+| `videos.json` | Demo video manifest (`/media/` or YouTube). Empty hero/gallery hides the home video section. |
+| `releases.json` | Committed installer release list used by the Download Launcher |
+| `site-config.js` | Canonical contact email (`window.ScholiaConfig.contactEmail`) |
 
 ## Auth
 
@@ -46,11 +48,11 @@ Also keep the site origins trusted:
 
 ## Videos
 
-Edit `videos.json`. Empty `src` / `youtube` shows a “Coming soon” poster. Self-host under `media/` (keep each file under ~25 MB) or set a YouTube URL.
+Edit `videos.json`. When the hero and gallery have no `src` or YouTube URL, the home video section and “Watch overview” stay hidden. Self-host under `media/` (keep each file under ~25 MB) or set a YouTube URL.
 
 ## Downloads
 
-`launcher.js` reads the newest published release of this repo via the GitHub Releases API and picks `.exe`/`.msi` (Windows) and `.dmg` (macOS) assets. SHA-256 comes from the asset `digest`, a `<file>.sha256` asset, or a SHA256SUMS file.
+`launcher.js` reads the committed `releases.json` and picks the newest release that contains installers (`.exe`/`.msi`/`.dmg`). The GitHub Releases API is only a fallback. SHA-256 comes from the asset `digest`, a `<file>.sha256` asset, or a SHA256SUMS file. Update `releases.json` when a new installer release is published.
 
 ## Local preview & tests
 

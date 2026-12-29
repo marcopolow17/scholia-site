@@ -70,6 +70,9 @@ test.describe('Marketing pages', () => {
       await expect(page.locator('[data-video-hero]')).toBeVisible();
       await expect(page.locator('[data-video-gallery] .video-card')).toHaveCount(5);
     }
+    if (videosAreEmpty(manifest)) {
+      await expect(page.getByRole('link', { name: /watch overview/i })).toHaveCount(0);
+    }
     const sales = page.getByRole('link', { name: /contact sales/i });
     if ((await sales.count()) > 0) {
       await expect(sales.first()).toBeVisible();
@@ -92,12 +95,8 @@ test.describe('Marketing pages', () => {
     const sectionHidden = (await demo.count()) === 0 || (await demo.isHidden());
     const heroHidden = (await hero.count()) === 0 || (await hero.isHidden());
     const noCards = (await galleryCards.count()) === 0;
-    if (sectionHidden || (heroHidden && noCards)) {
-      expect(sectionHidden || (heroHidden && noCards)).toBeTruthy();
-      return;
-    }
-    // Pre-SITE-2 fallback: empty manifest still shows coming-soon posters.
-    await expect(page.locator('.video-poster.coming').first()).toBeVisible();
+    expect(sectionHidden || (heroHidden && noCards)).toBeTruthy();
+    await expect(page.getByRole('link', { name: /watch overview/i })).toHaveCount(0);
   });
 
   test('privacy covers PIPEDA account and admin access topics', async ({ page }) => {
@@ -109,13 +108,19 @@ test.describe('Marketing pages', () => {
     expect(body).toMatch(/US East/i);
     expect(body).toMatch(/Google Workspace/i);
     expect(body).toMatch(/do not sell/i);
-    // SITE-2 replaces scholia.io contacts; accept either copy until that merge lands.
-    if (/scholia\.io/i.test(body)) {
-      expect(body).toMatch(/privacy@scholia\.io|sales@scholia\.io/i);
-    } else {
-      expect(body).not.toMatch(/scholia\.io/i);
-      expect(body).toContain(CONTACT);
-    }
+    expect(body).not.toMatch(/scholia\.io/i);
+    expect(body).toContain(CONTACT);
+    expect(body).toMatch(/30 days/i);
+    expect(body).toMatch(/self-hosted/i);
+  });
+
+  test('landing qualifies offline use and labels collaboration as a local preview', async ({ page }) => {
+    await page.goto('/');
+    const body = await page.locator('body').innerText();
+    expect(body).toMatch(/14-day/i);
+    expect(body).toMatch(/local preview/i);
+    expect(body).not.toMatch(/scholia\.io/i);
+    expect(body).toContain(CONTACT);
   });
 
   test('terms cover acceptable use, termination, and demo resets', async ({ page }) => {
@@ -289,7 +294,7 @@ test.describe('Accessibility (axe)', () => {
           await expect(page.locator('h1')).toContainText(/download scholia/i);
         }
         const results = await new AxeBuilder({ page })
-          .withTags(['wcag2a', 'wcag2aa'])
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
           .analyze();
         expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
       });
