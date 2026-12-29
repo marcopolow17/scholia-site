@@ -52,7 +52,17 @@ Edit `videos.json`. When the hero and gallery have no `src` or YouTube URL, the 
 
 ## Downloads
 
-`launcher.js` reads the committed `releases.json` and picks the newest release that contains installers (`.exe`/`.msi`/`.dmg`). The GitHub Releases API is only a fallback. SHA-256 comes from the asset `digest`, a `<file>.sha256` asset, or a SHA256SUMS file. Update `releases.json` when a new installer release is published.
+The Download Launcher reads the committed `releases.json` first (GitHub Releases API is only a fallback). **Installers are not published yet.** Until they are, leave each asset’s `browser_download_url` empty, `size` at `0`, and `digest` empty — the page shows a disabled “Coming soon / build in progress” state and will not link to 404s.
+
+### When the GitHub release is published
+
+Edit **only** `releases.json`. For each Windows (`.exe` or `.msi`) and macOS (`.dmg`) file, fill in all three fields:
+
+1. `browser_download_url` — the real HTTPS download URL from the GitHub release  
+2. `size` — file size in bytes (must be greater than 0)  
+3. `digest` — `sha256:` plus the 64-character hex checksum (preferred), **or** add a sibling `<file>.sha256` / `SHA256SUMS.txt` asset the launcher can fetch  
+
+Also set `published_at` (ISO timestamp) and update `body` / `updatedAt`. The launcher enables a download button only when URL, size, and SHA-256 are all present; anything incomplete stays “Coming soon”.
 
 ## Local preview & tests
 
