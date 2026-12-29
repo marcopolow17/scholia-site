@@ -10,6 +10,7 @@ const PAGES = [
   { path: '/pricing.html', heading: /simple plans/i },
   { path: '/privacy.html', heading: /privacy policy/i },
   { path: '/terms.html', heading: /terms of service/i },
+  { path: '/accessibility.html', heading: /accessibility statement/i },
   { path: '/signup.html', heading: /create your free account/i },
   { path: '/verify.html', heading: /check your inbox/i },
   { path: '/login.html', heading: /^log in$/i },
@@ -36,11 +37,33 @@ test.describe('Marketing pages', () => {
     await expect(page.getByRole('link', { name: /contact sales/i }).first()).toBeVisible();
     await expect(page.locator('a[href="privacy.html"]')).toHaveCount(1);
     await expect(page.locator('a[href="terms.html"]')).toHaveCount(1);
+    await expect(page.locator('a[href="accessibility.html"]')).toHaveCount(1);
   });
 
   test('videos.json coming-soon posters', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('.video-poster.coming').first()).toBeVisible();
+  });
+
+  test('privacy covers PIPEDA account and admin access topics', async ({ page }) => {
+    await page.goto('/privacy.html');
+    const body = await page.locator('main').innerText();
+    expect(body).toMatch(/PIPEDA/i);
+    expect(body).toMatch(/institution badge/i);
+    expect(body).toMatch(/read-only/i);
+    expect(body).toMatch(/US East/i);
+    expect(body).toMatch(/Google Workspace/i);
+    expect(body).toMatch(/do not sell/i);
+    expect(body).toMatch(/privacy@scholia\.io/i);
+  });
+
+  test('terms cover acceptable use, termination, and demo resets', async ({ page }) => {
+    await page.goto('/terms.html');
+    const body = await page.locator('main').innerText();
+    expect(body).toMatch(/Acceptable use/i);
+    expect(body).toMatch(/Demo accounts/i);
+    expect(body).toMatch(/may be reset/i);
+    expect(body).toMatch(/Account suspension and termination/i);
   });
 });
 
