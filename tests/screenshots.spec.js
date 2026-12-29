@@ -10,6 +10,7 @@ const PAGES = [
   'pricing.html',
   'privacy.html',
   'terms.html',
+  'accessibility.html',
   'signup.html',
   'verify.html',
   'login.html',
