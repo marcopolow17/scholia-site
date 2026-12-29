@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confirming your email · Scholia</title>
+<meta name="description" content="Scholia email verification callback.">
+<link rel="canonical" href="https://almp.investmentsbymp.com/auth-callback.html">
+<meta name="theme-color" content="#f3eee6">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; img-src 'self' data: https:; media-src 'self' blob:; font-src 'self' https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self'; connect-src 'self' https://ep-young-forest-bo0vurlf.neonauth.c-11.us-east-2.aws.neon.tech https://api.github.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com;">
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="brand" href="index.html" aria-label="Scholia home"><img src="favicon.svg" alt="" width="30" height="30">Scholia</a>
+  </div>
+</header>
+<main id="main" class="auth-panel" style="min-height:calc(100vh - 72px)">
+  <div class="auth-card" style="text-align:center">
+    <span class="eyebrow" style="justify-content:center">Email verification</span>
+    <h1 style="margin-top:12px">Confirming your email</h1>
+    <p class="muted" id="callback-copy">One moment while we finish verifying your Scholia account…</p>
+    <div id="alert" class="alert" role="alert" aria-live="polite" hidden></div>
+    <p id="verify-link-status" class="muted small">Working…</p>
+    <p class="auth-alt" id="callback-actions" hidden>
+      <a class="btn btn-primary" href="launcher.html">Open Download Launcher</a>
+      <a class="btn btn-ghost" href="verify.html" style="margin-left:8px">Enter a code instead</a>
+    </p>
+  </div>
+</main>
+<script src="auth.js" defer></script>
+<script src="site.js" defer></script>
+</body>
+</html>

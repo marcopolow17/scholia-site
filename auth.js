@@ -78,12 +78,19 @@
   function recalledEmail() {
     try { return sessionStorage.getItem('scholia_verify_email') || ''; } catch (x) { return ''; }
   }
+  /* Canonical post-verify redirect target for Neon Auth link emails. */
+  var VERIFY_CALLBACK_PATH = 'auth-callback.html';
+
   function callbackUrl(path) {
     try {
-      return new URL(path || 'launcher.html', location.href).href;
+      return new URL(path || VERIFY_CALLBACK_PATH, location.href).href;
     } catch (e) {
-      return location.origin + '/' + (path || 'launcher.html');
+      return location.origin + '/' + (path || VERIFY_CALLBACK_PATH);
     }
+  }
+
+  function verifyCallbackUrl() {
+    return callbackUrl(VERIFY_CALLBACK_PATH);
   }
 
   /* Password helpers: strength meter + show/hide */
@@ -139,9 +146,20 @@
       if (pw.length < 8) return show('error', 'Your password must be at least 8 characters.');
       if (terms && !terms.checked) return show('error', 'Please accept the Terms of Service and Privacy Policy.');
       busy(su, true, 'Creating account…');
-      api('/sign-up/email', { body: { name: name, email: email, password: pw } }).then(function (r) {
+      api('/sign-up/email', {
+        body: {
+          name: name,
+          email: email,
+          password: pw,
+          callbackURL: verifyCallbackUrl()
+        }
+      }).then(function (r) {
         if (r.ok) {
           rememberEmail(email);
+          /* Best-effort: also request a 6-digit code so both link and OTP work when available. */
+          api('/email-otp/send-verification-otp', {
+            body: { email: email, type: 'email-verification' }
+          }).catch(function () {});
           location.href = 'verify.html?email=' + encodeURIComponent(email);
           return;
         }
@@ -209,12 +227,14 @@
 
   /* ---------- Verify email: OTP + link callback ---------- */
   var vf = $('verify-form');
-  if (vf || $('verify-link-status')) {
+  var onCallbackPage = /auth-callback\.html$/i.test(location.pathname) || !!$('callback-copy');
+  if (vf || $('verify-link-status') || onCallbackPage) {
     var params = new URLSearchParams(location.search);
     var email = (params.get('email') || recalledEmail() || '').trim().toLowerCase();
     var token = params.get('token');
     var err = params.get('error');
     var via = params.get('via');
+    var isCallbackLanding = onCallbackPage || via === 'link' || !!token || !!err;
 
     if ($('verify-email') && email) {
       $('verify-email').textContent = email;
@@ -222,6 +242,11 @@
     } else if ($('verify-email') && !email) {
       if ($('email-field')) $('email-field').hidden = false;
       $('verify-email').textContent = 'your email address';
+    }
+
+    function showCallbackActions() {
+      var actions = $('callback-actions');
+      if (actions) actions.hidden = false;
     }
 
     function goAfterVerify() {
@@ -235,15 +260,17 @@
     /* Link callback: Neon Auth redirects here after /verify-email, or we receive ?token= */
     function handleLinkFlow() {
       var status = $('verify-link-status');
+      var copy = $('callback-copy');
+
       if (err) {
         var friendly =
-          err === 'TOKEN_EXPIRED' || err === 'token_expired'
-            ? 'That verification link has expired. Request a new one or use a code instead.'
-            : 'That verification link is not valid. Request a new one or enter a code.';
+          err === 'TOKEN_EXPIRED' || err === 'token_expired' || /expired/i.test(err)
+            ? 'That verification link has expired. Request a new one or enter a 6-digit code instead.'
+            : 'That verification link is not valid. Request a new one or enter a 6-digit code instead.';
         show('error', friendly);
-        if (status) {
-          status.hidden = true;
-        }
+        if (status) status.hidden = true;
+        if (copy) copy.textContent = 'We could not confirm this link.';
+        showCallbackActions();
         return Promise.resolve();
       }
 
@@ -252,48 +279,56 @@
           status.hidden = false;
           status.textContent = 'Confirming your email…';
         }
-        var dest = callbackUrl('verify.html?via=link');
-        /* Redirect through Neon Auth so the session cookie is set correctly. */
+        if (copy) copy.textContent = 'Finishing verification with Scholia Auth…';
+        /* Hand token to Neon Auth so the session cookie is set, then return here. */
         location.replace(
           AUTH +
             '/verify-email?token=' +
             encodeURIComponent(token) +
             '&callbackURL=' +
-            encodeURIComponent(dest)
+            encodeURIComponent(verifyCallbackUrl())
         );
         return Promise.resolve();
       }
 
-      if (via === 'link') {
-        if (status) {
-          status.hidden = false;
-          status.textContent = 'Checking your session…';
-        }
+      if (!isCallbackLanding) {
         return getSession().then(function (s) {
           if (s && s.user && s.user.emailVerified) {
-            show('ok', 'Email verified. Opening your Download Launcher…');
-            return goAfterVerify();
+            show('ok', 'Your email is already verified.');
+            setTimeout(function () { location.href = 'launcher.html'; }, 600);
           }
-          show(
-            'info',
-            'If you just clicked a verification link, give it a moment and refresh — or enter the 6-digit code below.'
-          );
-          if (status) status.hidden = true;
         });
       }
 
-      /* Already verified (e.g. returned from Neon redirect with session) */
+      if (status) {
+        status.hidden = false;
+        status.textContent = 'Checking your session…';
+      }
+      if (copy) copy.textContent = 'Checking whether your email is verified…';
+
       return getSession().then(function (s) {
         if (s && s.user && s.user.emailVerified) {
-          show('ok', 'Your email is already verified.');
-          setTimeout(function () { location.href = 'launcher.html'; }, 600);
+          show('ok', 'Email verified. Opening your Download Launcher…');
+          if (copy) copy.textContent = 'You are verified. Redirecting…';
+          if (status) status.textContent = 'Success';
+          return goAfterVerify();
         }
+        show(
+          'info',
+          'If you just clicked a verification link, wait a moment and refresh — or <a href="verify.html">enter a 6-digit code</a>.',
+          true
+        );
+        if (copy) {
+          copy.textContent = 'No verified session yet. You can open the launcher after verifying, or enter a code.';
+        }
+        if (status) status.hidden = true;
+        showCallbackActions();
       });
     }
 
     handleLinkFlow();
 
-    if ($('otp')) {
+    if ($('otp') && !onCallbackPage) {
       setTimeout(function () { $('otp').focus(); }, 50);
       $('otp').addEventListener('input', function () {
         this.value = this.value.replace(/\D/g, '').slice(0, 6);
@@ -349,15 +384,15 @@
         var btn = this;
         btn.disabled = true;
         api('/send-verification-email', {
-          body: { email: em, callbackURL: callbackUrl('verify.html?via=link') }
+          body: { email: em, callbackURL: verifyCallbackUrl() }
         }).then(function (r) {
           if (r.ok) {
-            show('ok', 'If link verification is enabled for this project, a new link is on its way to ' + em + '.');
+            show('ok', 'A new verification link is on its way to ' + em + '.');
           } else {
             show(
               'info',
-              'Link verification may not be enabled yet (OTP codes still work). ' +
-                msgOf(r, 'You can use the 6-digit code instead.')
+              msgOf(r, 'Could not send a link right now.') +
+                ' You can still use a 6-digit code from the Enter code tab.'
             );
           }
           setTimeout(function () { btn.disabled = false; }, 30000);

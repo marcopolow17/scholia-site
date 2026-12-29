@@ -22,21 +22,27 @@ Static marketing site, free account sign-up with email verification, and a gated
 
 ## Auth
 
-Neon Auth (Managed Better Auth), project `scholia-web` (`small-brook-82372252`). Email + password with required verification.
+Neon Auth (Managed Better Auth), project `scholia-web` (`small-brook-82372252`). Email + password with required verification. Custom SMTP sender: **Scholia** `<marco.poloni@investmentsbymp.com>`.
 
-- **Current:** OTP codes (`email_verification_method: otp`) — works with shared or custom SMTP.
-- **Links:** when you add a custom SMTP sender, you can switch the branch to `email_verification_method: link`. The site already handles link callbacks on `verify.html` (`?token=`, `?via=link`, `?error=`).
+- **Links:** primary verification emails use links when `email_verification_method` is `link`. Callback page: `auth-callback.html`.
+- **Codes:** `verify.html` still accepts 6-digit OTP via the email-otp API; signup also best-effort requests a code.
 
-Trusted origins today: `https://almp.investmentsbymp.com`, `https://marcopolow17.github.io`. Only the public auth URL is in the code — no secrets.
+Trusted origins: `https://almp.investmentsbymp.com`, `https://marcopolow17.github.io`. Only the public auth URL is in the code — no secrets.
 
-### Configure for verification links
+### Callback URLs (add as trusted domains / redirect URIs)
 
-1. Add custom SMTP in Neon Auth (Console → project → Auth → email provider).
-2. Optionally set `email_verification_method` to `link` (OTP and link are mutually exclusive per Neon branch).
-3. Ensure trusted origins / redirect domains include:
-   - `https://almp.investmentsbymp.com`
-   - `https://marcopolow17.github.io`
-4. Use callback URL: `https://almp.investmentsbymp.com/verify.html?via=link` (or the GitHub Pages equivalent under `/scholia-site/`).
+Primary (custom domain):
+
+- `https://almp.investmentsbymp.com/auth-callback.html`
+
+GitHub Pages fallback:
+
+- `https://marcopolow17.github.io/scholia-site/auth-callback.html`
+
+Also keep the site origins trusted:
+
+- `https://almp.investmentsbymp.com`
+- `https://marcopolow17.github.io`
 
 ## Videos
 

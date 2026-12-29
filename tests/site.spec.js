@@ -80,6 +80,13 @@ test.describe('Auth UI', () => {
     await expect(page.locator('#resend-link')).toBeVisible();
   });
 
+  test('auth-callback page loads and handles error query', async ({ page }) => {
+    await page.goto('/auth-callback.html?error=TOKEN_EXPIRED');
+    await expect(page.locator('h1')).toContainText(/confirming your email/i);
+    await expect(page.locator('#alert')).toContainText(/expired/i);
+    await expect(page.locator('#callback-actions')).toBeVisible();
+  });
+
   test('launcher redirects when signed out', async ({ page }) => {
     await page.goto('/launcher.html');
     await page.waitForURL(/login\.html/);
