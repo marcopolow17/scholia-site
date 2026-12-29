@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /launcher.html
+Disallow: /verify.html
+Disallow: /auth-callback.html
+Disallow: /reset.html
 Sitemap: https://almp.investmentsbymp.com/sitemap.xml

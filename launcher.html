@@ -3,38 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Download Launcher · Scholia</title>
-<meta name="description" content="Download the Scholia demo for Windows or macOS.">
+<title>Account &amp; downloads · Scholia</title>
+<meta name="description" content="Download Scholia for Windows or macOS. View checksums and sign out of your account.">
 <link rel="canonical" href="https://almp.investmentsbymp.com/launcher.html">
-<meta name="theme-color" content="#f6efe1">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Scholia">
-<meta property="og:title" content="Download Launcher · Scholia">
-<meta property="og:description" content="Download the Scholia demo for Windows or macOS.">
-<meta property="og:url" content="https://almp.investmentsbymp.com/launcher.html">
-<meta property="og:image" content="https://almp.investmentsbymp.com/og-image.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Download Launcher · Scholia">
-<meta name="twitter:description" content="Download the Scholia demo for Windows or macOS.">
-<meta name="twitter:image" content="https://almp.investmentsbymp.com/og-image.png">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css">
+<meta name="theme-color" content="#f3eee6">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; img-src 'self' data: https:; media-src 'self' blob:; font-src 'self' https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self'; connect-src 'self' https://ep-young-forest-bo0vurlf.neonauth.c-11.us-east-2.aws.neon.tech https://api.github.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com;">
 <meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
 <style>body.gated main,body.gated .site-footer{visibility:hidden}</style>
 </head>
 <body class="gated">
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap nav">
-    <a class="brand" href="index.html" aria-label="Scholia home"><img src="favicon.svg" alt="" width="32" height="32">Scholia</a>
+    <a class="brand" href="index.html" aria-label="Scholia home"><img src="favicon.svg" alt="" width="30" height="30">Scholia</a>
     <nav aria-label="Primary">
       <ul class="nav-links" id="navlinks">
-        <li><a href="index.html#features">Features</a></li>
+        <li><a href="features.html">Features</a></li>
+        <li><a href="pricing.html">Pricing</a></li>
         <li><a href="index.html#how">How it works</a></li>
-        <li><a href="index.html#pricing">Pricing</a></li>
-        <li><a href="index.html#universities">Universities</a></li>
         <li><a href="index.html#faq">FAQ</a></li>
       </ul>
     </nav>
@@ -51,16 +42,26 @@
   <div class="wrap">
     <div class="launch-head">
       <div>
-        <span class="eyebrow">Download Launcher</span>
+        <span class="eyebrow">Account &amp; downloads</span>
         <h1 style="font-size:clamp(2rem,4vw,2.8rem);margin-top:12px">Download Scholia</h1>
-        <p class="lead">Choose your operating system. Every download is free.</p>
+        <p class="lead">Choose your operating system. Every demo download is free.</p>
       </div>
-      <div class="user-chip"><span id="user-email" class="skeleton">Signed in</span><button class="btn btn-ghost" type="button" id="logout" style="padding:7px 12px">Log out</button></div>
+      <div class="user-chip">
+        <span id="user-email" class="skeleton">Signed in</span>
+        <button class="btn btn-ghost" type="button" id="logout" style="padding:7px 12px">Sign out</button>
+      </div>
+    </div>
+
+    <div class="account-banner" role="status">
+      <div style="flex:1;min-width:220px">
+        <strong>Open Scholia and sign in with this same account</strong>
+        <p class="muted small" style="margin:0">After installing, launch the desktop app and use the email shown here. Your website session and in-app sign-in share the same Scholia credentials.</p>
+      </div>
     </div>
 
     <div class="pending" id="pending" hidden>
       <span class="spinner" aria-hidden="true"></span>
-      <div><strong>Build in progress — available shortly.</strong><br><span class="muted">The demo installers are being prepared. Your account is ready; check back here soon, the downloads will appear automatically.</span></div>
+      <div><strong>Build in progress — available shortly.</strong><br><span class="muted">The demo installers are being prepared. Your account is ready; check back here soon — downloads appear automatically when published.</span></div>
     </div>
     <div class="alert alert-error" id="release-error" role="alert" hidden></div>
 
@@ -109,17 +110,17 @@
           <li>The demo build is <strong>not yet code-signed</strong>, so Microsoft Defender SmartScreen may show <em>“Windows protected your PC”</em>.</li>
           <li>Click <strong>More info</strong>, confirm the app name, then click <strong>Run anyway</strong>.</li>
           <li>If Smart App Control blocks the file, right-click the installer → <strong>Properties</strong> → tick <strong>Unblock</strong> → OK, then open it again.</li>
-          <li>Follow the setup steps, then launch Scholia from the Start menu.</li>
+          <li>Follow the setup steps, then launch Scholia from the Start menu and sign in with this account.</li>
         </ol>
       </section>
       <section class="panel" aria-labelledby="mac-h">
         <h3 id="mac-h">Install on macOS</h3>
         <ol>
           <li>Download the .dmg and double-click it, then drag <strong>Scholia</strong> into <strong>Applications</strong>.</li>
-          <li>The demo build is <strong>not yet notarized</strong>, so macOS Gatekeeper may say the app <em>“cannot be opened because Apple cannot check it for malicious software”</em> or <em>“is damaged”</em>.</li>
-          <li>Open <strong>System Settings → Privacy &amp; Security</strong>, scroll down, and click <strong>Open Anyway</strong> next to the Scholia message. Confirm with <strong>Open Anyway</strong> (and Touch ID or your password).</li>
+          <li>The demo build is <strong>not yet notarized</strong>, so macOS Gatekeeper may say the app cannot be opened.</li>
+          <li>Open <strong>System Settings → Privacy &amp; Security</strong>, scroll down, and click <strong>Open Anyway</strong> next to the Scholia message.</li>
           <li>Alternatively, right-click (Control-click) Scholia in Applications, choose <strong>Open</strong>, then <strong>Open</strong> again.</li>
-          <li>You only need to do this once.</li>
+          <li>Launch Scholia and sign in with this same account. You only need Gatekeeper approval once.</li>
         </ol>
       </section>
     </div>
@@ -129,16 +130,18 @@
   <div class="wrap">
     <div class="foot">
       <div>
-        <a class="brand" href="index.html"><img src="favicon.svg" alt="" width="32" height="32">Scholia</a>
-        <p class="muted small" style="margin-top:10px;max-width:34ch">An offline-first study desk for historical academics, translators and classicists.</p>
+        <a class="brand" href="index.html"><img src="favicon.svg" alt="" width="30" height="30">Scholia</a>
+        <p class="muted small" style="margin-top:12px;max-width:34ch">An offline-first study desk for historical academics, translators, and classicists.</p>
       </div>
-      <ul class="foot-links">
-        <li><a href="index.html#features">Features</a></li>
-        <li><a href="index.html#pricing">Pricing</a></li>
-        <li><a href="index.html#universities">University seats</a></li>
-        <li><a href="launcher.html">Download launcher</a></li>
-        <li><a href="mailto:sales@scholia.io">sales@scholia.io</a></li>
-      </ul>
+      <div class="foot-row">
+        <div class="foot-col">
+          <h4>Legal</h4>
+          <ul class="foot-links">
+            <li><a href="privacy.html">Privacy Policy</a></li>
+            <li><a href="terms.html">Terms of Service</a></li>
+          </ul>
+        </div>
+      </div>
     </div>
     <div class="foot-bottom">
       <span>© 2026 Scholia. Free demo for Windows and macOS.</span>
