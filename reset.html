@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://almp.investmentsbymp.com/reset.html">
 <meta name="theme-color" content="#f3eee6">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; img-src 'self' data: https:; media-src 'self' blob:; font-src 'self' https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self'; connect-src 'self' https://ep-young-forest-bo0vurlf.neonauth.c-11.us-east-2.aws.neon.tech https://api.github.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; img-src 'self' data: https:; media-src 'self' blob:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https://ep-young-forest-bo0vurlf.neonauth.c-11.us-east-2.aws.neon.tech https://api.github.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com;">
 <meta name="robots" content="noindex">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
@@ -39,7 +39,7 @@
 </header>
 <main id="main" class="auth-main">
   <aside class="auth-aside" aria-hidden="true">
-    <a class="brand" href="index.html" style="color:#faf6ee"><img src="favicon.svg" alt="" width="30" height="30">Scholia</a>
+    <div class="brand" style="color:#faf6ee"><img src="favicon.svg" alt="" width="30" height="30">Scholia</div>
     <div>
       <blockquote>“Every word weighed, every form parsed, every parallel within reach.”</blockquote>
       <p class="cite">The offline study desk for historical academics and translators.</p>
@@ -71,11 +71,12 @@
         <div class="field">
           <label for="password">New password</label>
           <div class="pw-wrap">
-            <input id="password" name="password" type="password" autocomplete="new-password" required minlength="8" aria-describedby="pw-score">
+            <input id="password" name="password" type="password" autocomplete="new-password" required minlength="12" aria-describedby="pwhint pw-score">
             <button class="pw-toggle" type="button" data-pw-toggle="password" aria-pressed="false">Show</button>
           </div>
           <div class="pw-meter" id="pw-meter" data-score="0" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
           <div class="pw-score-label" id="pw-score"></div>
+          <div class="hint" id="pwhint">At least 12 characters. Mix letters and numbers for a stronger password.</div>
         </div>
         <button class="btn btn-primary btn-lg btn-block" type="submit">Set new password</button>
       </form>

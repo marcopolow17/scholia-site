@@ -1,6 +1,15 @@
-/* Shared UI: mobile menu, header session state, security meta helper notes. */
+/* Shared UI: frame-busting, mobile menu, header session state. */
 (function () {
   'use strict';
+
+  try {
+    if (window.top !== window.self) {
+      window.top.location = window.self.location.href;
+    }
+  } catch (e) {
+    document.documentElement.innerHTML = '';
+    throw new Error('Framing not allowed');
+  }
 
   var btn = document.querySelector('.menu-btn');
   var links = document.getElementById('navlinks');
