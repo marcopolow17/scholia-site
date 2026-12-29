@@ -2,27 +2,55 @@
 
 Static marketing site, free account sign-up with email verification, and a gated Download Launcher for the Scholia desktop demo.
 
-- Live (custom domain, once DNS is set): https://almp.investmentsbymp.com
+- Live (custom domain): https://almp.investmentsbymp.com
 - GitHub Pages URL: https://marcopolow17.github.io/scholia-site/
-- Hosting: GitHub Pages from `main` / root (same pattern as marcopolow17/garage-sale). `CNAME` + `.nojekyll` included.
+- Hosting: GitHub Pages from `main` / root. `CNAME` + `.nojekyll` included.
 
 ## Pages
+
 | File | Purpose |
 | --- | --- |
-| `index.html` | Landing page |
-| `signup.html` | Create free account (email + password) |
-| `verify.html` | Enter the 6-digit verification code from the email |
-| `login.html` | Log in |
-| `reset.html` | Password reset with an emailed code |
-| `launcher.html` | Download Launcher (redirects to login when signed out) |
+| `index.html` | Landing (hero, value props, demo videos, how it works, pricing, FAQ, trust) |
+| `features.html` | Product features |
+| `pricing.html` | Plans + university seats |
+| `privacy.html` / `terms.html` | Legal drafts (Canadian company; marked for legal review) |
+| `signup.html` | Create free account |
+| `verify.html` | 6-digit code **and** verification-link callback |
+| `login.html` / `reset.html` | Log in / password reset |
+| `launcher.html` | Account + downloads (Windows/Mac, checksums) |
+| `videos.json` | Demo video manifest (`/media/` or YouTube) |
 
 ## Auth
-Neon Auth (Managed Better Auth), project `scholia-web` (`small-brook-82372252`). Email + password with required email verification by one-time code (verification links need a custom SMTP sender). Trusted origins: https://almp.investmentsbymp.com and https://marcopolow17.github.io. Only the public auth URL is in the code.
+
+Neon Auth (Managed Better Auth), project `scholia-web` (`small-brook-82372252`). Email + password with required verification.
+
+- **Current:** OTP codes (`email_verification_method: otp`) — works with shared or custom SMTP.
+- **Links:** when you add a custom SMTP sender, you can switch the branch to `email_verification_method: link`. The site already handles link callbacks on `verify.html` (`?token=`, `?via=link`, `?error=`).
+
+Trusted origins today: `https://almp.investmentsbymp.com`, `https://marcopolow17.github.io`. Only the public auth URL is in the code — no secrets.
+
+### Configure for verification links
+
+1. Add custom SMTP in Neon Auth (Console → project → Auth → email provider).
+2. Optionally set `email_verification_method` to `link` (OTP and link are mutually exclusive per Neon branch).
+3. Ensure trusted origins / redirect domains include:
+   - `https://almp.investmentsbymp.com`
+   - `https://marcopolow17.github.io`
+4. Use callback URL: `https://almp.investmentsbymp.com/verify.html?via=link` (or the GitHub Pages equivalent under `/scholia-site/`).
+
+## Videos
+
+Edit `videos.json`. Empty `src` / `youtube` shows a “Coming soon” poster. Self-host under `media/` (keep each file under ~25 MB) or set a YouTube URL.
 
 ## Downloads
-`launcher.js` reads the newest published release of this repo via the GitHub Releases API and picks `.exe`/`.msi` (Windows) and `.dmg` (macOS) assets. SHA-256 comes from the asset `digest`, a `<file>.sha256` asset, or a SHA256SUMS file. With no installers it shows "Build in progress — available shortly".
 
-To publish installers:
+`launcher.js` reads the newest published release of this repo via the GitHub Releases API and picks `.exe`/`.msi` (Windows) and `.dmg` (macOS) assets. SHA-256 comes from the asset `digest`, a `<file>.sha256` asset, or a SHA256SUMS file.
+
+## Local preview & tests
+
+```bash
+python3 -m http.server 8080
+npx playwright test
 ```
-gh release create v1.0.0-demo Scholia-Setup.exe Scholia-Setup.exe.sha256 Scholia.dmg Scholia.dmg.sha256 --repo marcopolow17/scholia-site --title "Scholia v1.0.0 demo"
-```
+
+Screenshots from Playwright land in `screenshots/`.

@@ -1,2 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://almp.investmentsbymp.com/</loc></url></urlset>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://almp.investmentsbymp.com/</loc></url>
+  <url><loc>https://almp.investmentsbymp.com/features.html</loc></url>
+  <url><loc>https://almp.investmentsbymp.com/pricing.html</loc></url>
+  <url><loc>https://almp.investmentsbymp.com/privacy.html</loc></url>
+  <url><loc>https://almp.investmentsbymp.com/terms.html</loc></url>
+  <url><loc>https://almp.investmentsbymp.com/signup.html</loc></url>
+  <url><loc>https://almp.investmentsbymp.com/login.html</loc></url>
+</urlset>

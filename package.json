@@ -1,0 +1,13 @@
+{
+  "name": "scholia-site",
+  "private": true,
+  "description": "Scholia marketing and account site (static)",
+  "scripts": {
+    "serve": "python3 -m http.server 8080",
+    "test": "playwright test",
+    "test:screenshots": "playwright test tests/screenshots.spec.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.1"
+  }
+}
