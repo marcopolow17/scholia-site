@@ -1,0 +1,290 @@
+// @ts-check
+const { test, expect } = require('@playwright/test');
+
+const AUTH =
+  'https://ep-young-forest-bo0vurlf.neonauth.c-11.us-east-2.aws.neon.tech/neondb/auth';
+
+const VERIFIED_SESSION = {
+  user: {
+    id: 'user_test',
+    email: 'scholar@example.com',
+    name: 'Test Scholar',
+    emailVerified: true,
+  },
+  session: { id: 'sess_test', userId: 'user_test' },
+};
+
+const RELEASES_FIXTURE = {
+  updatedAt: '2026-12-29T00:00:00Z',
+  releases: [
+    {
+      tag_name: 'v1.0.0-demo',
+      name: 'v1.0.0-demo',
+      draft: false,
+      published_at: '2026-12-28T12:00:00Z',
+      body: 'Demo installers for Windows and macOS.',
+      assets: [
+        {
+          name: 'Scholia_1.0.0_x64-setup.exe',
+          size: 0,
+          browser_download_url:
+            'https://github.com/marcopolow17/scholia-site/releases/download/v1.0.0-demo/Scholia_1.0.0_x64-setup.exe',
+        },
+        {
+          name: 'Scholia_1.0.0_x64-setup.exe.sha256',
+          size: 0,
+          browser_download_url:
+            'https://github.com/marcopolow17/scholia-site/releases/download/v1.0.0-demo/Scholia_1.0.0_x64-setup.exe.sha256',
+        },
+        {
+          name: 'Scholia_1.0.0_x64.msi',
+          size: 0,
+          browser_download_url:
+            'https://github.com/marcopolow17/scholia-site/releases/download/v1.0.0-demo/Scholia_1.0.0_x64.msi',
+        },
+        {
+          name: 'Scholia_1.0.0_aarch64.dmg',
+          size: 0,
+          browser_download_url:
+            'https://github.com/marcopolow17/scholia-site/releases/download/v1.0.0-demo/Scholia_1.0.0_aarch64.dmg',
+        },
+        {
+          name: 'Scholia_1.0.0_aarch64.dmg.sha256',
+          size: 0,
+          browser_download_url:
+            'https://github.com/marcopolow17/scholia-site/releases/download/v1.0.0-demo/Scholia_1.0.0_aarch64.dmg.sha256',
+        },
+        {
+          name: 'SHA256SUMS.txt',
+          size: 0,
+          browser_download_url:
+            'https://github.com/marcopolow17/scholia-site/releases/download/v1.0.0-demo/SHA256SUMS.txt',
+        },
+      ],
+    },
+    {
+      tag_name: 'packs-v1',
+      name: 'packs-v1',
+      draft: false,
+      published_at: '2026-12-29T12:00:00Z',
+      body: 'Content packs only — no installers.',
+      assets: [
+        {
+          name: 'example.pack',
+          size: 0,
+          browser_download_url:
+            'https://github.com/marcopolow17/scholia-site/releases/download/packs-v1/example.pack',
+        },
+      ],
+    },
+  ],
+};
+
+const WIN_HASH = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+const MAC_HASH = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+
+async function stubSignedInLauncher(page, releasesBody) {
+  await page.route(AUTH + '/get-session', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(VERIFIED_SESSION),
+    });
+  });
+
+  await page.route('**/releases.json', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(releasesBody || RELEASES_FIXTURE),
+    });
+  });
+
+  await page.route('https://api.github.com/**', async (route) => {
+    await route.fulfill({
+      status: 500,
+      contentType: 'application/json',
+      body: JSON.stringify({ message: 'should not be used when releases.json works' }),
+    });
+  });
+
+  await page.route('https://github.com/**', async (route) => {
+    const url = route.request().url();
+    if (url.endsWith('Scholia_1.0.0_x64-setup.exe.sha256')) {
+      await route.fulfill({ status: 200, contentType: 'text/plain', body: WIN_HASH + '\n' });
+      return;
+    }
+    if (url.endsWith('Scholia_1.0.0_aarch64.dmg.sha256')) {
+      await route.fulfill({ status: 200, contentType: 'text/plain', body: MAC_HASH + '\n' });
+      return;
+    }
+    await route.fulfill({ status: 404, body: '' });
+  });
+}
+
+test.describe('Launcher release picking', () => {
+  test('picks installer release even when a newer packs-only tag exists', async ({ page }) => {
+    await stubSignedInLauncher(page);
+    await page.goto('/launcher.html');
+
+    await expect(page.locator('#user-email')).toHaveText('scholar@example.com');
+    await expect(page.locator('#release-line')).toContainText('v1.0.0-demo');
+    await expect(page.locator('#notes')).toContainText('Demo installers');
+
+    const winBtn = page.locator('#win-btn');
+    const macBtn = page.locator('#mac-btn');
+    await expect(winBtn).not.toHaveAttribute('aria-disabled', 'true');
+    await expect(macBtn).not.toHaveAttribute('aria-disabled', 'true');
+    await expect(winBtn).toHaveAttribute(
+      'href',
+      /Scholia_1\.0\.0_x64-setup\.exe$/
+    );
+    await expect(macBtn).toHaveAttribute(
+      'href',
+      /Scholia_1\.0\.0_aarch64\.dmg$/
+    );
+    await expect(winBtn).toHaveText(/Download for Windows/i);
+    await expect(macBtn).toHaveText(/Download for macOS/i);
+
+    await expect(page.locator('#mac-arch')).toHaveText(
+      'Apple silicon · macOS 12 or later'
+    );
+    await expect(page.locator('#win-hash-cmd')).toContainText('Scholia_1.0.0_x64-setup.exe');
+    await expect(page.locator('#mac-hash-cmd')).toContainText('Scholia_1.0.0_aarch64.dmg');
+    await expect(page.locator('#win-sha')).toHaveText(WIN_HASH);
+    await expect(page.locator('#mac-sha')).toHaveText(MAC_HASH);
+  });
+
+  test('prefers a universal macOS dmg and labels Apple silicon and Intel', async ({ page }) => {
+    const universal = JSON.parse(JSON.stringify(RELEASES_FIXTURE));
+    universal.releases[0].assets.push({
+      name: 'Scholia_1.0.0_universal.dmg',
+      size: 0,
+      browser_download_url:
+        'https://github.com/marcopolow17/scholia-site/releases/download/v1.0.0-demo/Scholia_1.0.0_universal.dmg',
+    });
+    await stubSignedInLauncher(page, universal);
+    await page.goto('/launcher.html');
+    await expect(page.locator('#mac-btn')).toHaveAttribute(
+      'href',
+      /Scholia_1\.0\.0_universal\.dmg$/
+    );
+    await expect(page.locator('#mac-arch')).toHaveText(
+      'Universal (Apple silicon & Intel) · macOS 12 or later'
+    );
+    await expect(page.locator('#mac-hash-cmd')).toContainText('Scholia_1.0.0_universal.dmg');
+  });
+
+  test('falls back to GitHub API when releases.json has no installer release', async ({ page }) => {
+    await page.route(AUTH + '/get-session', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(VERIFIED_SESSION),
+      });
+    });
+    await page.route('**/releases.json', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          updatedAt: '2026-12-29T00:00:00Z',
+          releases: [
+            {
+              tag_name: 'packs-v1',
+              name: 'packs-v1',
+              draft: false,
+              published_at: '2026-12-29T12:00:00Z',
+              body: 'Content packs only.',
+              assets: [{ name: 'example.pack', size: 0, browser_download_url: 'https://example.test/example.pack' }],
+            },
+          ],
+        }),
+      });
+    });
+    await page.route('https://api.github.com/**', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(RELEASES_FIXTURE.releases),
+      });
+    });
+    await page.route('https://github.com/**', async (route) => {
+      await route.fulfill({ status: 404, body: '' });
+    });
+
+    await page.goto('/launcher.html');
+    await expect(page.locator('#release-line')).toContainText('v1.0.0-demo');
+    await expect(page.locator('#win-btn')).not.toHaveAttribute('aria-disabled', 'true');
+    await expect(page.locator('#mac-btn')).not.toHaveAttribute('aria-disabled', 'true');
+  });
+});
+
+test.describe('SEC-11 session cookie after login', () => {
+  test('does not redirect when get-session is empty after successful sign-in', async ({ page }) => {
+    await page.route(AUTH + '/get-session', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: 'null',
+      });
+    });
+    await page.route(AUTH + '/sign-in/email', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          user: { email: 'scholar@example.com', emailVerified: true },
+        }),
+      });
+    });
+
+    await page.goto('/login.html');
+    await page.fill('#email', 'scholar@example.com');
+    await page.fill('#password', 'correct-horse');
+    await page.getByRole('button', { name: /^log in$/i }).click();
+
+    await expect(page.locator('#alert')).toBeVisible();
+    await expect(page.locator('#alert')).toContainText(/session cookie/i);
+    await expect(page.locator('#alert')).toContainText(/Chrome, Firefox, or Edge/i);
+    expect(page.url()).toMatch(/login\.html/);
+  });
+
+  test('redirects to launcher when session is present after sign-in', async ({ page }) => {
+    let signedIn = false;
+    await page.route(AUTH + '/get-session', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(signedIn ? VERIFIED_SESSION : null),
+      });
+    });
+    await page.route(AUTH + '/sign-in/email', async (route) => {
+      signedIn = true;
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          user: { email: 'scholar@example.com', emailVerified: true },
+        }),
+      });
+    });
+    await page.route('**/releases.json', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(RELEASES_FIXTURE),
+      });
+    });
+    await page.route('https://github.com/**', async (route) => {
+      await route.fulfill({ status: 404, body: '' });
+    });
+
+    await page.goto('/login.html');
+    await page.fill('#email', 'scholar@example.com');
+    await page.fill('#password', 'correct-horse');
+    await page.getByRole('button', { name: /^log in$/i }).click();
+    await page.waitForURL(/launcher\.html/);
+    await expect(page.locator('#user-email')).toHaveText('scholar@example.com');
+  });
+});

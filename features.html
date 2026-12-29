@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://almp.investmentsbymp.com/features.html">
 <meta name="theme-color" content="#f3eee6">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; img-src 'self' data: https:; media-src 'self' blob:; font-src 'self' https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self'; connect-src 'self' https://ep-young-forest-bo0vurlf.neonauth.c-11.us-east-2.aws.neon.tech https://api.github.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; img-src 'self' data: https:; media-src 'self' blob:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https://ep-young-forest-bo0vurlf.neonauth.c-11.us-east-2.aws.neon.tech https://api.github.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com;">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Scholia">
 <meta property="og:title" content="Features · Scholia">
@@ -31,7 +31,7 @@
         <li><a href="features.html" aria-current="page">Features</a></li>
         <li><a href="pricing.html">Pricing</a></li>
         <li><a href="index.html#how">How it works</a></li>
-        <li><a href="index.html#demo">Demo</a></li>
+        <li hidden><a href="index.html#demo" data-video-cta>Demo</a></li>
         <li><a href="index.html#faq">FAQ</a></li>
       </ul>
     </nav>
@@ -62,7 +62,7 @@
           <h2>Reader &amp; Strong’s lexicon</h2>
           <p class="lead">Read historical texts with instant keyword-in-context concordances. Open Strong’s lexicon and morphology without leaving the passage.</p>
         </div>
-        <div class="feature-visual" aria-hidden="true">λόγος · G3056<span class="label">Lexicon lookup beside the text</span></div>
+        <div class="feature-visual" aria-hidden="true"><span lang="grc">λόγος</span> · G3056<span class="label">Lexicon lookup beside the text</span></div>
       </article>
       <article class="feature-row reverse">
         <div>
@@ -82,11 +82,11 @@
       </article>
       <article class="feature-row reverse">
         <div>
-          <span class="eyebrow">Collaboration</span>
+          <span class="eyebrow">Local preview</span>
           <h2>Translation review rooms</h2>
-          <p class="lead">Chapter rooms for colleagues to discuss translations, share highlights, and keep review tied to the verse or line under discussion.</p>
+          <p class="lead">A local preview of chapter rooms for discussion, highlights, and review tied to the verse or line under discussion. This is not cloud messaging with colleagues yet.</p>
         </div>
-        <div class="feature-visual" aria-hidden="true">Review · John 1<span class="label">Shared chapter discussion</span></div>
+        <div class="feature-visual" aria-hidden="true">Review · John 1<span class="label">Local preview on this device</span></div>
       </article>
       <article class="feature-row">
         <div>
@@ -100,9 +100,9 @@
         <div>
           <span class="eyebrow">Library</span>
           <h2>Tiered uploads &amp; local libraries</h2>
-          <p class="lead">Keep texts on your machine. Paid tiers expand upload limits and credits when you need more capacity for personal corpora.</p>
+          <p class="lead">Keep texts on your machine. After the first online sign-in, Scholia can run offline for 14 days. Paid tiers are planned to expand upload limits and credits later.</p>
         </div>
-        <div class="feature-visual" aria-hidden="true">Local library folders<span class="label">Offline-first storage</span></div>
+        <div class="feature-visual" aria-hidden="true">Local library folders<span class="label">Files stay on this device</span></div>
       </article>
     </div>
   </section>
@@ -133,7 +133,7 @@
             <li><a href="features.html">Features</a></li>
             <li><a href="pricing.html">Pricing</a></li>
             <li><a href="launcher.html">Downloads</a></li>
-            <li><a href="mailto:sales@scholia.io">sales@scholia.io</a></li>
+            <li><a data-contact href="mailto:marco.poloni@investmentsbymp.com">marco.poloni@investmentsbymp.com</a></li>
           </ul>
         </div>
         <div class="foot-col">
@@ -160,7 +160,9 @@
     </div>
   </div>
 </footer>
+<script src="site-config.js" defer></script>
 <script src="auth.js" defer></script>
 <script src="site.js" defer></script>
+<script src="video.js" defer></script>
 </body>
 </html>

@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://almp.investmentsbymp.com/accessibility.html">
 <meta name="theme-color" content="#f3eee6">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; img-src 'self' data: https:; media-src 'self' blob:; font-src 'self' https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self'; connect-src 'self' https://ep-young-forest-bo0vurlf.neonauth.c-11.us-east-2.aws.neon.tech https://api.github.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; img-src 'self' data: https:; media-src 'self' blob:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https://ep-young-forest-bo0vurlf.neonauth.c-11.us-east-2.aws.neon.tech https://api.github.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com;">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -58,7 +58,7 @@
     <p>Some content is outside our full control or is still maturing:</p>
     <ul>
       <li>Embedded third-party video players (when used) may have their own accessibility behaviour</li>
-      <li>Demo or coming-soon media posters may be decorative placeholders without full captions until final assets ship</li>
+      <li>Product demo videos appear on the home page only after they are published; until then that section stays hidden</li>
       <li>The Scholia desktop application is a separate product; this statement covers the website only</li>
     </ul>
     <p>We continue to improve accessibility as we ship updates.</p>
@@ -67,7 +67,7 @@
     <p>This site is designed to work with current versions of major browsers (Chrome, Firefox, Safari, and Edge) on desktop and mobile. Assistive technologies such as screen readers should be able to navigate the main content and forms; if something fails for you, please tell us.</p>
 
     <h2>Feedback</h2>
-    <p>If you encounter an accessibility barrier on this website, email <a href="mailto:sales@scholia.io">sales@scholia.io</a> with the page URL, a short description of the issue, and the assistive technology or browser you use if you know it. We will review reports and aim to respond within a reasonable time.</p>
+    <p>If you encounter an accessibility barrier on this website, email <a data-contact href="mailto:marco.poloni@investmentsbymp.com">marco.poloni@investmentsbymp.com</a> with the page URL, a short description of the issue, and the assistive technology or browser you use if you know it. We will review reports and aim to respond within a reasonable time.</p>
 
     <h2>Assessment approach</h2>
     <p>We assess accessibility through manual keyboard checks, review against WCAG 2.1 AA success criteria during design and content updates, and automated Playwright coverage of core pages. This statement will be updated when our practices or known limitations change.</p>
@@ -82,6 +82,7 @@
     </div>
   </div>
 </footer>
+<script src="site-config.js" defer></script>
 <script src="auth.js" defer></script>
 <script src="site.js" defer></script>
 </body>

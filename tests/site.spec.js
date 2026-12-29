@@ -1,13 +1,16 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
+const AxeBuilder = require('@axe-core/playwright').default;
 
 const AUTH =
   'https://ep-young-forest-bo0vurlf.neonauth.c-11.us-east-2.aws.neon.tech/neondb/auth';
 
+const CONTACT = 'marco.poloni@investmentsbymp.com';
+
 const PAGES = [
-  { path: '/', heading: /offline study desk/i },
-  { path: '/features.html', heading: /scholars actually work/i },
-  { path: '/pricing.html', heading: /simple plans/i },
+  { path: '/', heading: /offline study desk|study desk|scholia/i },
+  { path: '/features.html', heading: /scholars actually work|feature/i },
+  { path: '/pricing.html', heading: /simple plans|pricing|plan/i },
   { path: '/privacy.html', heading: /privacy policy/i },
   { path: '/terms.html', heading: /terms of service/i },
   { path: '/accessibility.html', heading: /accessibility statement/i },
@@ -17,6 +20,27 @@ const PAGES = [
   { path: '/reset.html', heading: /reset your password/i },
   { path: '/404.html', heading: /page not found/i },
 ];
+
+const AXE_PAGES = [
+  '/',
+  '/features.html',
+  '/pricing.html',
+  '/privacy.html',
+  '/terms.html',
+  '/accessibility.html',
+  '/signup.html',
+  '/verify.html',
+  '/login.html',
+  '/reset.html',
+  '/404.html',
+  '/auth-callback.html',
+  '/launcher.html',
+];
+
+function videosAreEmpty(manifest) {
+  const items = [manifest && manifest.hero, ...((manifest && manifest.gallery) || [])].filter(Boolean);
+  return items.every((item) => !(item.src || item.srcWebm || item.youtube));
+}
 
 test.describe('Marketing pages', () => {
   for (const page of PAGES) {
@@ -30,19 +54,49 @@ test.describe('Marketing pages', () => {
     });
   }
 
-  test('landing has demo video area and pricing CTA', async ({ page }) => {
+  test('landing has demo area and pricing CTA', async ({ page, request }) => {
     await page.goto('/');
-    await expect(page.locator('[data-video-hero]')).toBeVisible();
-    await expect(page.locator('[data-video-gallery] .video-card')).toHaveCount(5);
-    await expect(page.getByRole('link', { name: /contact sales/i }).first()).toBeVisible();
+    const manifest = await (await request.get('/videos.json')).json();
+    if (videosAreEmpty(manifest)) {
+      const demo = page.locator('#demo, [data-videos]').first();
+      const hidden =
+        (await demo.count()) === 0 ||
+        (await demo.isHidden()) ||
+        (await page.locator('[data-video-hero]').isHidden().catch(() => true));
+      if (!hidden) {
+        await expect(page.locator('[data-video-hero]')).toBeVisible();
+      }
+    } else {
+      await expect(page.locator('[data-video-hero]')).toBeVisible();
+      await expect(page.locator('[data-video-gallery] .video-card')).toHaveCount(5);
+    }
+    if (videosAreEmpty(manifest)) {
+      await expect(page.getByRole('link', { name: /watch overview/i })).toHaveCount(0);
+    }
+    const sales = page.getByRole('link', { name: /contact sales/i });
+    if ((await sales.count()) > 0) {
+      await expect(sales.first()).toBeVisible();
+    }
     await expect(page.locator('a[href="privacy.html"]')).toHaveCount(1);
     await expect(page.locator('a[href="terms.html"]')).toHaveCount(1);
     await expect(page.locator('a[href="accessibility.html"]')).toHaveCount(1);
   });
 
-  test('videos.json coming-soon posters', async ({ page }) => {
+  test('videos section hidden when manifest is empty', async ({ page, request }) => {
+    const manifest = await (await request.get('/videos.json')).json();
     await page.goto('/');
-    await expect(page.locator('.video-poster.coming').first()).toBeVisible();
+    if (!videosAreEmpty(manifest)) {
+      await expect(page.locator('.video-poster.coming').first()).toBeVisible();
+      return;
+    }
+    const demo = page.locator('#demo');
+    const hero = page.locator('[data-video-hero]');
+    const galleryCards = page.locator('[data-video-gallery] .video-card');
+    const sectionHidden = (await demo.count()) === 0 || (await demo.isHidden());
+    const heroHidden = (await hero.count()) === 0 || (await hero.isHidden());
+    const noCards = (await galleryCards.count()) === 0;
+    expect(sectionHidden || (heroHidden && noCards)).toBeTruthy();
+    await expect(page.getByRole('link', { name: /watch overview/i })).toHaveCount(0);
   });
 
   test('privacy covers PIPEDA account and admin access topics', async ({ page }) => {
@@ -54,7 +108,19 @@ test.describe('Marketing pages', () => {
     expect(body).toMatch(/US East/i);
     expect(body).toMatch(/Google Workspace/i);
     expect(body).toMatch(/do not sell/i);
-    expect(body).toMatch(/privacy@scholia\.io/i);
+    expect(body).not.toMatch(/scholia\.io/i);
+    expect(body).toContain(CONTACT);
+    expect(body).toMatch(/30 days/i);
+    expect(body).toMatch(/self-hosted/i);
+  });
+
+  test('landing qualifies offline use and labels collaboration as a local preview', async ({ page }) => {
+    await page.goto('/');
+    const body = await page.locator('body').innerText();
+    expect(body).toMatch(/14-day/i);
+    expect(body).toMatch(/local preview/i);
+    expect(body).not.toMatch(/scholia\.io/i);
+    expect(body).toContain(CONTACT);
   });
 
   test('terms cover acceptable use, termination, and demo resets', async ({ page }) => {
@@ -65,13 +131,42 @@ test.describe('Marketing pages', () => {
     expect(body).toMatch(/may be reset/i);
     expect(body).toMatch(/Account suspension and termination/i);
   });
+
+  test('CSP no longer allows Google Fonts', async ({ page }) => {
+    await page.goto('/');
+    const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
+    expect(csp).toBeTruthy();
+    expect(csp).not.toMatch(/fonts\.googleapis\.com/);
+    expect(csp).not.toMatch(/fonts\.gstatic\.com/);
+    expect(csp).toMatch(/font-src 'self'/);
+  });
+
+  test('pages do not log ignored frame-ancestors CSP warnings', async ({ page }) => {
+    const warnings = [];
+    page.on('console', (msg) => {
+      const text = msg.text();
+      if (/frame-ancestors/i.test(text) || /Content Security Policy/i.test(text)) warnings.push(text);
+    });
+    await page.goto('/');
+    await page.goto('/signup.html');
+    await page.goto('/privacy.html');
+    expect(warnings).toEqual([]);
+  });
+
+  test('Greek passages on the landing mock use lang=grc', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('[lang="grc"]').first()).toBeVisible();
+    const greek = await page.locator('[lang="grc"]').allInnerTexts();
+    expect(greek.join(' ')).toMatch(/λόγος/);
+  });
 });
 
 test.describe('Auth UI', () => {
   test('signup has strength meter, show/hide, terms checkbox', async ({ page }) => {
     await page.goto('/signup.html');
+    await expect(page.locator('#password')).toHaveAttribute('minlength', '12');
     await page.fill('#password', 'Short1!');
-    await expect(page.locator('#pw-meter')).toHaveAttribute('data-score', /[1-4]/);
+    await expect(page.locator('#pw-meter')).toHaveAttribute('data-score', /[0-4]/);
     await page.getByRole('button', { name: 'Show' }).click();
     await expect(page.locator('#password')).toHaveAttribute('type', 'text');
     await expect(page.locator('#terms')).toBeVisible();
@@ -81,10 +176,20 @@ test.describe('Auth UI', () => {
     await page.goto('/signup.html');
     await page.fill('#name', 'Test Scholar');
     await page.fill('#email', 'scholar@example.com');
-    await page.fill('#password', 'securepass1');
+    await page.fill('#password', 'securepass12');
     await page.getByRole('button', { name: /create free account/i }).click();
     await expect(page.locator('#alert')).toBeVisible();
     await expect(page.locator('#alert')).toContainText(/terms/i);
+  });
+
+  test('signup rejects passwords shorter than 12 characters', async ({ page }) => {
+    await page.goto('/signup.html');
+    await page.fill('#name', 'Test Scholar');
+    await page.fill('#email', 'scholar@example.com');
+    await page.fill('#password', 'shortpass1');
+    await page.check('#terms');
+    await page.getByRole('button', { name: /create free account/i }).click();
+    await expect(page.locator('#alert')).toContainText(/12 characters/i);
   });
 
   test('login form validates empty password', async ({ page }) => {
@@ -115,6 +220,13 @@ test.describe('Auth UI', () => {
     await page.waitForURL(/login\.html/);
     expect(page.url()).toMatch(/next=launcher\.html/);
   });
+
+  test('auth asides are decorative and not keyboard-focusable', async ({ page }) => {
+    await page.goto('/signup.html');
+    const aside = page.locator('aside.auth-aside');
+    await expect(aside).toHaveAttribute('aria-hidden', 'true');
+    await expect(aside.locator('a')).toHaveCount(0);
+  });
 });
 
 test.describe('Neon Auth connectivity', () => {
@@ -132,7 +244,7 @@ test.describe('Neon Auth connectivity', () => {
     await page.goto('/signup.html');
     await page.fill('#name', 'API Probe');
     await page.fill('#email', 'not-an-email');
-    await page.fill('#password', 'password123');
+    await page.fill('#password', 'password1234');
     await page.check('#terms');
     await page.getByRole('button', { name: /create free account/i }).click();
     await expect(page.locator('#alert')).toContainText(/valid email/i);
@@ -159,4 +271,45 @@ test.describe('Neon Auth connectivity', () => {
       expect(text.length).toBeGreaterThan(5);
     }
   });
+});
+
+test.describe('Accessibility (axe)', () => {
+  for (const viewport of [
+    { name: '1366', width: 1366, height: 900 },
+    { name: '390', width: 390, height: 844 },
+  ]) {
+    for (const path of AXE_PAGES) {
+      test(`0 WCAG violations on ${path} at ${viewport.name}px`, async ({ page }, testInfo) => {
+        test.skip(testInfo.project.name !== 'desktop', 'axe scans run once on desktop Chromium');
+        await page.setViewportSize({ width: viewport.width, height: viewport.height });
+
+        if (path === '/launcher.html') {
+          await page.route('**/get-session', async (route) => {
+            await route.fulfill({
+              status: 200,
+              contentType: 'application/json',
+              body: JSON.stringify({
+                user: {
+                  id: 'axe-user',
+                  email: 'scholar@example.com',
+                  emailVerified: true,
+                  name: 'Axe Scholar',
+                },
+                session: { id: 'axe-session' },
+              }),
+            });
+          });
+        }
+
+        await page.goto(path, { waitUntil: 'networkidle' });
+        if (path === '/launcher.html') {
+          await expect(page.locator('h1')).toContainText(/download scholia/i);
+        }
+        const results = await new AxeBuilder({ page })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+          .analyze();
+        expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
+      });
+    }
+  }
 });

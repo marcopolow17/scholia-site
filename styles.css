@@ -1,6 +1,82 @@
 /* Scholia — scholarly B2B SaaS
    Palette: cool parchment, deep burgundy, slate. Brand-only. */
-@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap");
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("fonts/cormorant-garamond-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("fonts/cormorant-garamond-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("fonts/cormorant-garamond-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("fonts/cormorant-garamond-500-italic.woff2") format("woff2");
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("fonts/cormorant-garamond-600-italic.woff2") format("woff2");
+  font-weight: 600;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("fonts/cormorant-garamond-700-italic.woff2") format("woff2");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("fonts/source-sans-3-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("fonts/source-sans-3-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("fonts/source-sans-3-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("fonts/source-sans-3-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("fonts/source-sans-3-400-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
 
 :root {
   --bg: #f3eee6;
@@ -321,7 +397,7 @@ section { padding: clamp(64px, 9vw, 96px) 0; }
   text-transform: uppercase; padding: 4px 9px; border-radius: 6px;
   background: var(--accent-soft); color: var(--accent); margin-bottom: 14px;
 }
-.tag.soon { background: var(--bg-deep); color: var(--muted); }
+.tag.soon { background: var(--bg-deep); color: #4a453e; }
 .price .amt {
   font-family: var(--serif); font-size: 2.7rem; line-height: 1; margin: 8px 0 6px; font-weight: 600;
 }
@@ -544,10 +620,17 @@ details p { margin: 12px 0 0; color: var(--slate); }
   gap: 20px; flex-wrap: wrap; margin-bottom: 28px;
 }
 .user-chip {
-  display: inline-flex; align-items: center; gap: 10px;
+  display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap;
   border: 1px solid var(--line); background: var(--surface); border-radius: 999px;
   padding: 6px 8px 6px 14px; font-size: 0.9rem;
 }
+.account-security { margin-top: 28px; }
+.account-security .panel + .panel { margin-top: 18px; }
+.account-security .hint { font-size: 0.9rem; color: var(--muted); }
+.btn-danger {
+  background: var(--accent); color: var(--accent-ink); border-color: var(--accent);
+}
+.btn-danger:hover { background: var(--accent-2); color: #fff; }
 .account-banner {
   display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap;
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--r);

@@ -32,6 +32,16 @@
     AUTH: AUTH,
     getSession: getSession,
     signOut: function () { return api('/sign-out', { method: 'POST', body: {} }); },
+    /* Revoke every session for this user, including the current browser. */
+    signOutAll: function () {
+      return api('/revoke-sessions', { method: 'POST', body: {} }).then(function (r) {
+        if (!r.ok) return api('/sign-out', { method: 'POST', body: {} });
+        return r;
+      });
+    },
+    deleteUser: function (password) {
+      return api('/delete-user', { method: 'POST', body: { password: password } });
+    },
     api: api
   };
 
@@ -72,6 +82,22 @@
     var n = new URLSearchParams(location.search).get('next');
     return n === 'launcher.html' ? n : 'launcher.html';
   }
+
+  /* SEC-11: session cookie detection */
+  var SESSION_COOKIE_LOST_MSG =
+    'Sign-in appeared to succeed, but this browser did not keep the session cookie. ' +
+    'This is common when the sign-in service is on a different host than this site. ' +
+    'Allow cross-site tracking (or third-party cookies) for this site, or use Chrome, Firefox, or Edge.';
+
+  function sessionLooksPresent(s) {
+    return !!(s && s.user);
+  }
+
+  function confirmSessionAfterLogin() {
+    return getSession().then(function (s) {
+      return sessionLooksPresent(s) ? s : null;
+    });
+  }
   function rememberEmail(e) {
     try { sessionStorage.setItem('scholia_verify_email', e); } catch (x) {}
   }
@@ -97,8 +123,8 @@
   function scorePassword(pw) {
     if (!pw) return 0;
     var s = 0;
-    if (pw.length >= 8) s++;
     if (pw.length >= 12) s++;
+    if (pw.length >= 16) s++;
     if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) s++;
     if (/\d/.test(pw) || /[^A-Za-z0-9]/.test(pw)) s++;
     return Math.min(4, s);
@@ -143,7 +169,7 @@
       var terms = $('terms');
       if (!name) return show('error', 'Please enter your name.');
       if (!validEmail(email)) return show('error', 'Please enter a valid email address.');
-      if (pw.length < 8) return show('error', 'Your password must be at least 8 characters.');
+      if (pw.length < 12) return show('error', 'Your password must be at least 12 characters.');
       if (terms && !terms.checked) return show('error', 'Please accept the Terms of Service and Privacy Policy.');
       busy(su, true, 'Creating account…');
       api('/sign-up/email', {
@@ -165,8 +191,8 @@
         }
         busy(su, false);
         var m = msgOf(r, 'Could not create the account. Please try again.');
-        if (/exist/i.test(m)) {
-          return show('error', 'An account with this email already exists. <a href="login.html">Log in</a> instead.', true);
+        if (/exist/i.test(m) || /already/i.test(m) || (r.data && /USER_ALREADY_EXISTS/i.test(String(r.data.code || '')))) {
+          return show('error', 'Could not create the account with that email. Try logging in, or use a different email.');
         }
         show('error', m);
       }).catch(function () { busy(su, false); netErr(); });
@@ -198,8 +224,15 @@
             location.href = 'verify.html?email=' + encodeURIComponent(email);
             return;
           }
-          location.href = nextUrl();
-          return;
+          /* SEC-11: session cookie detection — confirm the cookie survived before redirect. */
+          return confirmSessionAfterLogin().then(function (session) {
+            if (!session) {
+              busy(li, false);
+              show('error', SESSION_COOKIE_LOST_MSG);
+              return;
+            }
+            location.href = nextUrl();
+          });
         }
         busy(li, false);
         var code = (r.data && r.data.code) || '';
@@ -441,7 +474,7 @@
       var otp = $('otp').value.trim();
       var pw = $('password').value;
       if (!/^\d{6}$/.test(otp)) return show('error', 'Enter the 6-digit code from your email.');
-      if (pw.length < 8) return show('error', 'Your new password must be at least 8 characters.');
+      if (pw.length < 12) return show('error', 'Your new password must be at least 12 characters.');
       busy(f, true, 'Updating…');
       api('/email-otp/reset-password', {
         body: { email: resetEmail, otp: otp, password: pw }

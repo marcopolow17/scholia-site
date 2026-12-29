@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://almp.investmentsbymp.com/privacy.html">
 <meta name="theme-color" content="#f3eee6">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; img-src 'self' data: https:; media-src 'self' blob:; font-src 'self' https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self'; connect-src 'self' https://ep-young-forest-bo0vurlf.neonauth.c-11.us-east-2.aws.neon.tech https://api.github.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; img-src 'self' data: https:; media-src 'self' blob:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https://ep-young-forest-bo0vurlf.neonauth.c-11.us-east-2.aws.neon.tech https://api.github.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com;">
 <meta name="robots" content="noindex">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
@@ -52,31 +52,30 @@
     <p>Scholia is a Canadian company offering an offline-first desktop study application for historical academics and translators, and a marketing/account website hosted on GitHub Pages.</p>
 
     <h2>Information we collect</h2>
-    <h3>Account information</h3>
-    <p>When you create or use an account we may collect:</p>
+    <h3>Account information (Neon Auth)</h3>
+    <p>Today, account data is held by Neon Auth when you create or use an account. That record includes:</p>
     <ul>
       <li>Name</li>
       <li>Email address</li>
-      <li>Password (stored as a secure hash by our authentication provider; we do not store plaintext passwords)</li>
-      <li>Optional institution badge or affiliation you choose to display</li>
-      <li>Optional bio or profile text you provide</li>
-      <li>Licence, plan, credits, seat, and usage information tied to your account</li>
+      <li>Password hash (we do not store plaintext passwords)</li>
+      <li>Email verification status</li>
+      <li>Sign-in sessions</li>
     </ul>
-    <p>We use email verification codes or links to confirm you control the address.</p>
+    <p>We use email verification codes or links to confirm you control the address. We do not currently collect cloud bios, institution badges, licences, credits, or synced library content in Neon Auth.</p>
     <h3>Device and session information</h3>
     <p>When you sign in or use the Service, our authentication and hosting providers may process device and session information such as IP address, browser or user agent, approximate location derived from IP, session tokens, and sign-in timestamps. Our static marketing site does not run its own analytics trackers.</p>
     <h3>Desktop app &amp; libraries</h3>
-    <p>Texts and files you keep in Scholia’s local library generally remain on your device. Features that sync, upload, or collaborate may send content you choose to share to our services, subject to your plan’s upload limits.</p>
+    <p>Texts, notes, and files you keep in Scholia stay on your device. Collaboration, chat, and review rooms are a local preview on that device. They are not cloud messaging with colleagues, and they do not upload your study content to our servers.</p>
+    <h3>Fonts</h3>
+    <p>Typefaces on this website are self-hosted on this site. Loading a page does not send a font request to a third-party font service.</p>
     <h3>Communications</h3>
-    <p>If you email us (for example <a href="mailto:sales@scholia.io">sales@scholia.io</a> or <a href="mailto:privacy@scholia.io">privacy@scholia.io</a>), we keep the correspondence needed to respond.</p>
+    <p>If you email us at <a data-contact href="mailto:marco.poloni@investmentsbymp.com">marco.poloni@investmentsbymp.com</a>, we keep the correspondence needed to respond.</p>
 
     <h2>How we use information</h2>
     <ul>
       <li>To create and secure your account, verify email, and reset passwords</li>
-      <li>To provide downloads, updates, and in-app sign-in</li>
-      <li>To operate collaboration features you enable (such as review rooms)</li>
-      <li>To manage licences, credits, seats, and usage entitlements</li>
-      <li>To respond to support and sales inquiries</li>
+      <li>To provide downloads and in-app sign-in</li>
+      <li>To respond to support, privacy, and sales inquiries</li>
       <li>To protect the service against abuse, security incidents, and fraud, and to meet legal obligations</li>
     </ul>
 
@@ -100,7 +99,14 @@
     <p>We use cookies and similar browser storage (including local storage) only as needed for sign-in and session management managed by Neon Auth, so we can keep you signed in across page loads. We do not use third-party advertising cookies on this site, and we do not use cookies for marketing analytics on the static website.</p>
 
     <h2>Retention</h2>
-    <p>We keep account data for as long as your account remains active and as needed for security, billing (when applicable), fraud prevention, and legal requirements. After you close an account or we complete a verified deletion request, we delete or de-identify personal information within a reasonable period, except where we must retain records for security, dispute resolution, or legal compliance.</p>
+    <ul>
+      <li>Account data (name, email, password hash, and verification status) is kept while the account is active.</li>
+      <li>Sign-in sessions last about 7 days, then expire unless you sign in again.</li>
+      <li>After a verified deletion request, we delete account personal information within 30 days, except where a legal hold requires us to keep specific records.</li>
+      <li>Email correspondence is kept for up to 24 months.</li>
+    </ul>
+    <h3>Account deletion</h3>
+    <p>To delete your account, email <a data-contact href="mailto:marco.poloni@investmentsbymp.com?subject=Scholia%20account%20deletion">marco.poloni@investmentsbymp.com</a> from the account email, with the subject “Scholia account deletion”. We verify the request and delete the account within 30 days, except for legal holds.</p>
 
     <h2>Your rights (Canada)</h2>
     <p>Depending on your province and applicable law (including PIPEDA and provincial statutes), you may have rights to:</p>
@@ -110,7 +116,7 @@
       <li>Request deletion of your account and related personal information</li>
       <li>Withdraw consent where we rely on consent</li>
     </ul>
-    <p>To make a request, email <a href="mailto:privacy@scholia.io">privacy@scholia.io</a> or <a href="mailto:sales@scholia.io">sales@scholia.io</a>. We may need to verify your identity before fulfilling a request. We will respond within the timeframes required by applicable law.</p>
+    <p>To make a request, email <a data-contact href="mailto:marco.poloni@investmentsbymp.com">marco.poloni@investmentsbymp.com</a>. We may need to verify your identity before fulfilling a request. We will respond within the timeframes required by applicable law.</p>
 
     <h2>Children</h2>
     <p>Scholia is intended for adults in academic and professional contexts. We do not knowingly collect personal information from children under 13 (or the age required by local law).</p>
@@ -119,7 +125,7 @@
     <p>We may update this policy. We will post the revised version on this page and update the “Last updated” date.</p>
 
     <h2>Contact</h2>
-    <p>Privacy questions and PIPEDA-related requests: <a href="mailto:privacy@scholia.io">privacy@scholia.io</a> or <a href="mailto:sales@scholia.io">sales@scholia.io</a>.</p>
+    <p>Privacy questions and PIPEDA-related requests: <a data-contact href="mailto:marco.poloni@investmentsbymp.com">marco.poloni@investmentsbymp.com</a>.</p>
   </div>
 </main>
 
@@ -131,6 +137,7 @@
     </div>
   </div>
 </footer>
+<script src="site-config.js" defer></script>
 <script src="auth.js" defer></script>
 <script src="site.js" defer></script>
 </body>

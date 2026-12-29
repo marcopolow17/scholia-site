@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://almp.investmentsbymp.com/">
 <meta name="theme-color" content="#f3eee6">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; img-src 'self' data: https:; media-src 'self' blob:; font-src 'self' https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self'; connect-src 'self' https://ep-young-forest-bo0vurlf.neonauth.c-11.us-east-2.aws.neon.tech https://api.github.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; img-src 'self' data: https:; media-src 'self' blob:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https://ep-young-forest-bo0vurlf.neonauth.c-11.us-east-2.aws.neon.tech https://api.github.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com;">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Scholia">
 <meta property="og:title" content="Scholia — Offline study desk for historical academics">
@@ -36,7 +36,7 @@
         <li><a href="features.html">Features</a></li>
         <li><a href="pricing.html">Pricing</a></li>
         <li><a href="index.html#how">How it works</a></li>
-        <li><a href="index.html#demo">Demo</a></li>
+        <li hidden><a href="index.html#demo" data-video-cta>Demo</a></li>
         <li><a href="index.html#faq">FAQ</a></li>
       </ul>
     </nav>
@@ -57,14 +57,14 @@
       <div class="reveal">
         <p class="hero-brand">Scholia</p>
         <h1>The offline study desk for historical texts and translation.</h1>
-        <p class="lead">Built for academics who read closely: concordances, Strong’s lexicon, Greek AutoScan, ancient maps, and translation review rooms — in one lean desktop app.</p>
+        <p class="lead">Built for academics who read closely: concordances, Strong’s lexicon, Greek AutoScan, ancient maps, and translation review rooms (local preview) — in one lean desktop app.</p>
         <div class="hero-actions">
           <a class="btn btn-primary btn-lg" href="signup.html">Create free account</a>
-          <a class="btn btn-ghost btn-lg" href="#demo">Watch overview</a>
+          <a class="btn btn-ghost btn-lg" href="#demo" data-video-cta hidden style="display:none">Watch overview</a>
         </div>
-        <p class="hero-note">Free demo for Windows and macOS. No credit card required.</p>
+        <p class="hero-note">Free demo for Windows and macOS. No credit card required. First sign-in is online; after that, offline use lasts 14 days.</p>
         <div class="trust-row">
-          <span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg> Works fully offline</span>
+          <span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg> Works offline after first sign-in (14-day grace)</span>
           <span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg> Windows &amp; macOS</span>
           <span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg> Your library stays local</span>
         </div>
@@ -86,22 +86,22 @@
           <div class="mock-main">
             <div class="pane">
               <div class="pane-h"><span>Greek text · John 1</span><span>SBL</span></div>
-              <div class="pane-b gk">Ἐν ἀρχῇ ἦν ὁ <mark>λόγος</mark>, καὶ ὁ <mark>λόγος</mark> ἦν πρὸς τὸν θεόν, καὶ θεὸς ἦν ὁ <mark>λόγος</mark>.<br><br>In the beginning was the <mark class="b2">Word</mark>, and the <mark class="b2">Word</mark> was with God.</div>
+              <div class="pane-b gk"><span lang="grc">Ἐν ἀρχῇ ἦν ὁ <mark>λόγος</mark>, καὶ ὁ <mark>λόγος</mark> ἦν πρὸς τὸν θεόν, καὶ θεὸς ἦν ὁ <mark>λόγος</mark>.</span><br><br>In the beginning was the <mark class="b2">Word</mark>, and the <mark class="b2">Word</mark> was with God.</div>
             </div>
             <div class="pane">
-              <div class="pane-h"><span>Concordance · λόγος</span><span>3 hits</span></div>
+              <div class="pane-h"><span>Concordance · <span lang="grc">λόγος</span></span><span>3 hits</span></div>
               <div class="kwic">
-                <div><span class="ref">John 1:1</span><span class="l">Ἐν ἀρχῇ ἦν ὁ</span> <span class="k">λόγος</span></div>
-                <div><span class="ref">John 1:1</span><span class="l">καὶ ὁ</span> <span class="k">λόγος</span> <span class="r">ἦν πρὸς τὸν θεόν</span></div>
-                <div><span class="ref">John 1:14</span><span class="l">Καὶ ὁ</span> <span class="k">λόγος</span> <span class="r">σὰρξ ἐγένετο</span></div>
+                <div><span class="ref">John 1:1</span><span class="l" lang="grc">Ἐν ἀρχῇ ἦν ὁ</span> <span class="k" lang="grc">λόγος</span></div>
+                <div><span class="ref">John 1:1</span><span class="l" lang="grc">καὶ ὁ</span> <span class="k" lang="grc">λόγος</span> <span class="r" lang="grc">ἦν πρὸς τὸν θεόν</span></div>
+                <div><span class="ref">John 1:14</span><span class="l" lang="grc">Καὶ ὁ</span> <span class="k" lang="grc">λόγος</span> <span class="r" lang="grc">σὰρξ ἐγένετο</span></div>
               </div>
             </div>
             <div class="pane morph">
               <div class="pane-h"><span>Morphology · Lexicon</span><span>Strong’s</span></div>
               <table><thead><tr><th>Form</th><th>Lemma</th><th>Parsing</th><th>Gloss</th></tr></thead>
               <tbody>
-                <tr><td class="gk">λόγος</td><td class="gk">λόγος</td><td>noun · nom. sg. masc.</td><td>word, statement, reason</td></tr>
-                <tr><td class="gk">ἀρχῇ</td><td class="gk">ἀρχή</td><td>noun · dat. sg. fem.</td><td>beginning, origin</td></tr>
+                <tr><td class="gk" lang="grc">λόγος</td><td class="gk" lang="grc">λόγος</td><td>noun · nom. sg. masc.</td><td>word, statement, reason</td></tr>
+                <tr><td class="gk" lang="grc">ἀρχῇ</td><td class="gk" lang="grc">ἀρχή</td><td>noun · dat. sg. fem.</td><td>beginning, origin</td></tr>
               </tbody></table>
             </div>
           </div>
@@ -141,7 +141,7 @@
         <article class="feature-item">
           <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></div>
           <h3>Translation review rooms</h3>
-          <p>Discuss chapters with colleagues, share highlights, and keep review tied to the passage.</p>
+          <p>Local preview: draft chapter discussion and highlights on this device. Cloud messaging with colleagues is not available yet.</p>
         </article>
         <article class="feature-item">
           <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/></svg></div>
@@ -153,7 +153,7 @@
     </div>
   </section>
 
-  <section id="demo" data-videos="videos.json">
+  <section id="demo" data-videos="videos.json" hidden>
     <div class="wrap">
       <div class="section-head center">
         <span class="eyebrow">See it in action</span>
@@ -170,13 +170,13 @@
       <div class="section-head">
         <span class="eyebrow">How it works</span>
         <h2>From account to study desk</h2>
-        <p class="lead">Create an account, verify your email, download the installer, then sign in inside Scholia with the same credentials.</p>
+        <p class="lead">Create an account, verify your email, download the installer, then sign in inside Scholia online with the same credentials. After that first sign-in, offline use lasts 14 days.</p>
       </div>
       <div class="steps">
         <div class="step"><h3>Create account</h3><p>Sign up with email and password. No payment details.</p></div>
         <div class="step"><h3>Verify email</h3><p>Confirm with a 6-digit code or verification link from your inbox.</p></div>
         <div class="step"><h3>Download</h3><p>Open the launcher for Windows or macOS installers and checksums.</p></div>
-        <div class="step"><h3>Sign in in-app</h3><p>Install Scholia and sign in with this same account to start studying.</p></div>
+        <div class="step"><h3>Sign in in-app</h3><p>Install Scholia and sign in online with this same account. Later sessions can run offline for 14 days.</p></div>
       </div>
     </div>
   </section>
@@ -197,7 +197,7 @@
           <ul>
             <li>Reader, concordance &amp; Strong’s lexicon</li>
             <li>Greek AutoScan &amp; maps</li>
-            <li>Translation review rooms</li>
+            <li>Translation review rooms (local preview)</li>
             <li>Six academic themes</li>
             <li>Windows &amp; macOS installers</li>
           </ul>
@@ -222,13 +222,13 @@
           <p class="muted small">Licenses for faculties and labs.</p>
           <ul>
             <li>Department seat management</li>
-            <li>Offline lab &amp; library use</li>
+            <li>Offline lab &amp; library use after first sign-in</li>
             <li>Priority support</li>
           </ul>
-          <a class="btn btn-ghost" href="mailto:sales@scholia.io?subject=Scholia%20department%20seats">Contact sales</a>
+          <a class="btn btn-ghost" data-contact href="mailto:marco.poloni@investmentsbymp.com?subject=Scholia%20department%20seats">Contact sales</a>
         </article>
       </div>
-      <p class="center muted small" style="margin-top:20px"><a href="pricing.html">Full pricing details</a> · University inquiries: <a href="mailto:sales@scholia.io">sales@scholia.io</a></p>
+      <p class="center muted small" style="margin-top:20px"><a href="pricing.html">Full pricing details</a> · University inquiries: <a data-contact href="mailto:marco.poloni@investmentsbymp.com">marco.poloni@investmentsbymp.com</a></p>
     </div>
   </section>
 
@@ -238,15 +238,15 @@
         <div>
           <span class="eyebrow">For universities &amp; departments</span>
           <h2 style="margin-top:14px">Equip your faculty and students</h2>
-          <p>Classics, theology, history, and translation departments get a shared, offline-capable study environment with seat licensing.</p>
+          <p>Classics, theology, history, and translation departments get a study environment that works offline after the first online sign-in, with seat licensing planned.</p>
         </div>
         <div class="seats-cta">
           <ul>
             <li>Seat licensing per student or faculty member</li>
-            <li>Works offline in labs and libraries</li>
+            <li>Works offline in labs and libraries after first sign-in (14-day grace)</li>
             <li>Windows and macOS</li>
           </ul>
-          <a class="btn btn-primary btn-lg" href="mailto:sales@scholia.io?subject=Scholia%20department%20seats">Contact sales · sales@scholia.io</a>
+          <a class="btn btn-primary btn-lg" data-contact href="mailto:marco.poloni@investmentsbymp.com?subject=Scholia%20department%20seats">Contact sales · marco.poloni@investmentsbymp.com</a>
         </div>
       </div>
     </div>
@@ -261,7 +261,7 @@
       <div class="trust-grid">
         <article class="trust-item">
           <h3>Offline-first</h3>
-          <p>Your texts and study tools run locally. Network is optional for account, updates, and collaboration features.</p>
+          <p>Your texts and study tools run locally. The first sign-in needs a network connection; after that, Scholia can run offline for 14 days. Review rooms are a local preview on this device, not cloud messaging.</p>
         </article>
         <article class="trust-item">
           <h3>Verified accounts</h3>
@@ -280,11 +280,11 @@
       <div class="section-head center"><span class="eyebrow">FAQ</span><h2>Questions, answered</h2></div>
       <div class="faq">
         <details open><summary>Is Scholia really free?</summary><p>Yes. The demo is free: creating an account, verifying your email, and downloading the installer cost nothing. No credit card is required.</p></details>
-        <details><summary>Why do I need an account to download?</summary><p>Your account lets us deliver updates and support, keeps the Download Launcher tied to verified users, and is the same account you use to sign in inside the Scholia app.</p></details>
+        <details><summary>Why do I need an account to download?</summary><p>The free demo download on this site requires a verified account. That account is the same one you use to sign in inside Scholia. For the demo, release assets are also published openly; the site launcher simply keeps downloads behind verified sign-in.</p></details>
         <details><summary>How do I verify my email?</summary><p>We support a 6-digit code and, when custom email delivery is enabled, a verification link. Enter the code on the verify page, or click the link — both lead to your launcher once confirmed.</p></details>
         <details><summary>Which systems are supported?</summary><p>64-bit Windows (.exe or .msi) and macOS (.dmg). Each download lists version, size, and SHA-256.</p></details>
-        <details><summary>Does Scholia work offline?</summary><p>Yes. Scholia is offline-first: your library and core study tools run on your computer.</p></details>
-        <details><summary>Can my department license Scholia?</summary><p>Department seats are planned. Write to <a href="mailto:sales@scholia.io">sales@scholia.io</a> to discuss your institution’s needs.</p></details>
+        <details><summary>Does Scholia work offline?</summary><p>After the first online sign-in, yes. Scholia then allows offline use for 14 days. Your library and core study tools run on your computer. You need to connect again before that grace period ends to keep using the app offline.</p></details>
+        <details><summary>Can my department license Scholia?</summary><p>Department seats are planned. Write to <a data-contact href="mailto:marco.poloni@investmentsbymp.com">marco.poloni@investmentsbymp.com</a> to discuss your institution’s needs.</p></details>
       </div>
     </div>
   </section>
@@ -315,7 +315,7 @@
             <li><a href="features.html">Features</a></li>
             <li><a href="pricing.html">Pricing</a></li>
             <li><a href="launcher.html">Downloads</a></li>
-            <li><a href="mailto:sales@scholia.io">sales@scholia.io</a></li>
+            <li><a data-contact href="mailto:marco.poloni@investmentsbymp.com">marco.poloni@investmentsbymp.com</a></li>
           </ul>
         </div>
         <div class="foot-col">
@@ -342,6 +342,7 @@
     </div>
   </div>
 </footer>
+<script src="site-config.js" defer></script>
 <script src="auth.js" defer></script>
 <script src="site.js" defer></script>
 <script src="video.js" defer></script>
