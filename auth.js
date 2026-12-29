@@ -72,6 +72,22 @@
     var n = new URLSearchParams(location.search).get('next');
     return n === 'launcher.html' ? n : 'launcher.html';
   }
+
+  /* SEC-11: session cookie detection */
+  var SESSION_COOKIE_LOST_MSG =
+    'Sign-in appeared to succeed, but this browser did not keep the session cookie. ' +
+    'This is common when the sign-in service is on a different host than this site. ' +
+    'Allow cross-site tracking (or third-party cookies) for this site, or use Chrome, Firefox, or Edge.';
+
+  function sessionLooksPresent(s) {
+    return !!(s && s.user);
+  }
+
+  function confirmSessionAfterLogin() {
+    return getSession().then(function (s) {
+      return sessionLooksPresent(s) ? s : null;
+    });
+  }
   function rememberEmail(e) {
     try { sessionStorage.setItem('scholia_verify_email', e); } catch (x) {}
   }
@@ -198,8 +214,15 @@
             location.href = 'verify.html?email=' + encodeURIComponent(email);
             return;
           }
-          location.href = nextUrl();
-          return;
+          /* SEC-11: session cookie detection — confirm the cookie survived before redirect. */
+          return confirmSessionAfterLogin().then(function (session) {
+            if (!session) {
+              busy(li, false);
+              show('error', SESSION_COOKIE_LOST_MSG);
+              return;
+            }
+            location.href = nextUrl();
+          });
         }
         busy(li, false);
         var code = (r.data && r.data.code) || '';

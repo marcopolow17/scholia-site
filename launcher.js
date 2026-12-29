@@ -1,7 +1,8 @@
-/* Download Launcher: gate on a verified session, then read the latest GitHub release. */
+/* Download Launcher: gate on a verified session, then load the latest installer release. */
 (function () {
   'use strict';
   var REPO = 'marcopolow17/scholia-site';
+  var RELEASES_JSON = 'releases.json';
   var $ = function (id) { return document.getElementById(id); };
 
   function gate() {
@@ -36,12 +37,39 @@
       $(id).appendChild(dt); $(id).appendChild(dd);
     });
   }
+
+  function hashCommand(os, fileName) {
+    var file = fileName || (os === 'win' ? 'Scholia-Setup.exe' : 'Scholia.dmg');
+    if (os === 'win') return 'Get-FileHash ~/Downloads/' + file + ' -Algorithm SHA256';
+    return 'shasum -a 256 ~/Downloads/' + file;
+  }
+  function setHashCmd(os, fileName) {
+    var el = $(os + '-hash-cmd');
+    if (el) el.textContent = hashCommand(os, fileName);
+  }
+
+  function setMacArch(label) {
+    var el = $('mac-arch');
+    if (el) el.textContent = label;
+  }
+  function macArchLabel(asset) {
+    if (!asset || !asset.name) return 'macOS 12 or later';
+    var n = asset.name;
+    if (/universal/i.test(n)) return 'Universal (Apple silicon & Intel) · macOS 12 or later';
+    if (/aarch64|arm64/i.test(n)) return 'Apple silicon · macOS 12 or later';
+    if (/x64|x86_64|intel/i.test(n)) return 'Intel · macOS 12 or later';
+    return 'macOS 12 or later';
+  }
+
   function pending(os, version) {
     setMeta(os + '-meta', version || '—', 'Coming soon', '—');
     $(os + '-sha').textContent = 'Available when the build is published';
+    $(os + '-sha').classList.remove('skeleton');
     var b = $(os + '-btn');
     b.setAttribute('aria-disabled', 'true'); b.removeAttribute('href');
     b.textContent = os === 'win' ? 'Windows build coming soon' : 'macOS build coming soon';
+    setHashCmd(os, null);
+    if (os === 'mac') setMacArch('macOS 12 or later');
   }
   function ready(os, asset, version, sha) {
     setMeta(os + '-meta', version, asset.name, fmtSize(asset.size));
@@ -50,6 +78,8 @@
     var b = $(os + '-btn');
     b.removeAttribute('aria-disabled'); b.href = asset.browser_download_url; b.rel = 'noopener';
     b.textContent = os === 'win' ? 'Download for Windows' : 'Download for macOS';
+    setHashCmd(os, asset.name);
+    if (os === 'mac') setMacArch(macArchLabel(asset));
   }
 
   function shaFromAsset(assets, fileName) {
@@ -70,55 +100,108 @@
     return null;
   }
 
+  function isInstallerAsset(a) {
+    return !!(a && a.name && /\.(exe|msi|dmg)$/i.test(a.name));
+  }
+  function hasInstaller(rel) {
+    return !!(rel && (rel.assets || []).some(isInstallerAsset));
+  }
+
+  /* Newest published release that ships at least one Windows/macOS installer.
+     Content-pack-only tags (no .exe/.msi/.dmg) are skipped even if newer. */
   function pickRelease(list) {
-    var pub = (list || []).filter(function (r) { return !r.draft; });
-    pub.sort(function (a, b) { return new Date(b.published_at || b.created_at) - new Date(a.published_at || a.created_at); });
+    var pub = (list || []).filter(function (r) { return r && !r.draft && hasInstaller(r); });
+    pub.sort(function (a, b) {
+      return new Date(b.published_at || b.created_at || 0) - new Date(a.published_at || a.created_at || 0);
+    });
     return pub[0] || null;
   }
 
-  function loadRelease() {
-    return fetch('https://api.github.com/repos/' + REPO + '/releases?per_page=10', { headers: { 'Accept': 'application/vnd.github+json' } })
+  function releasesFromPayload(data) {
+    if (Array.isArray(data)) return data;
+    if (data && Array.isArray(data.releases)) return data.releases;
+    return [];
+  }
+
+  function pickWinAsset(assets) {
+    return assets.find(function (a) { return /\.exe$/i.test(a.name); })
+      || assets.find(function (a) { return /\.msi$/i.test(a.name); })
+      || null;
+  }
+  function pickMacAsset(assets) {
+    var dmgs = (assets || []).filter(function (a) { return /\.dmg$/i.test(a.name); });
+    var universal = dmgs.find(function (a) { return /universal/i.test(a.name); });
+    if (universal) return universal;
+    var arm = dmgs.find(function (a) { return /aarch64|arm64/i.test(a.name); });
+    if (arm) return arm;
+    return dmgs[0] || null;
+  }
+
+  function applyRelease(rel) {
+    var assets = rel ? (rel.assets || []) : [];
+    var version = rel ? (rel.tag_name || rel.name || '—') : null;
+    var win = pickWinAsset(assets);
+    var mac = pickMacAsset(assets);
+
+    if (!win && !mac) {
+      $('pending').hidden = false;
+      pending('win', version); pending('mac', version);
+    } else {
+      if (win) {
+        var ws = digestOf(win);
+        (ws ? Promise.resolve(ws) : shaFromAsset(assets, win.name)).then(function (s) { ready('win', win, version, s); });
+      } else pending('win', version);
+      if (mac) {
+        var ms = digestOf(mac);
+        (ms ? Promise.resolve(ms) : shaFromAsset(assets, mac.name)).then(function (s) { ready('mac', mac, version, s); });
+      } else pending('mac', version);
+      if (!win || !mac) $('pending').hidden = false;
+      else $('pending').hidden = true;
+    }
+
+    if (rel) {
+      $('release-line').textContent = (rel.name || rel.tag_name) + (rel.published_at ? ' · published ' + fmtDate(rel.published_at) : '');
+      $('notes').textContent = (rel.body && rel.body.trim()) || 'No release notes yet.';
+    } else {
+      $('release-line').textContent = 'No release published yet.';
+      $('notes').textContent = 'Release notes will appear here with the first demo build.';
+    }
+  }
+
+  function fetchCommittedReleases() {
+    return fetch(RELEASES_JSON, { cache: 'no-cache' }).then(function (r) {
+      if (!r.ok) throw new Error('releases.json returned ' + r.status);
+      return r.json();
+    }).then(function (data) {
+      var rel = pickRelease(releasesFromPayload(data));
+      if (!rel) throw new Error('releases.json has no installer release');
+      return rel;
+    });
+  }
+
+  function fetchGithubReleases() {
+    return fetch('https://api.github.com/repos/' + REPO + '/releases?per_page=30', { headers: { 'Accept': 'application/vnd.github+json' } })
       .then(function (r) {
         if (r.status === 404) return [];
         if (!r.ok) throw new Error('GitHub returned ' + r.status);
         return r.json();
       })
       .then(function (list) {
-        var rel = pickRelease(list);
-        var assets = rel ? (rel.assets || []) : [];
-        var version = rel ? (rel.tag_name || rel.name || '—') : null;
-        var win = assets.find(function (a) { return /\.exe$/i.test(a.name); }) || assets.find(function (a) { return /\.msi$/i.test(a.name); });
-        var mac = assets.find(function (a) { return /\.dmg$/i.test(a.name); });
-
-        if (!win && !mac) {
-          $('pending').hidden = false;
-          pending('win', version); pending('mac', version);
-        } else {
-          if (win) {
-            var ws = digestOf(win);
-            (ws ? Promise.resolve(ws) : shaFromAsset(assets, win.name)).then(function (s) { ready('win', win, version, s); });
-          } else pending('win', version);
-          if (mac) {
-            var ms = digestOf(mac);
-            (ms ? Promise.resolve(ms) : shaFromAsset(assets, mac.name)).then(function (s) { ready('mac', mac, version, s); });
-          } else pending('mac', version);
-          if (!win || !mac) $('pending').hidden = false;
-        }
-
-        if (rel) {
-          $('release-line').textContent = (rel.name || rel.tag_name) + (rel.published_at ? ' · published ' + fmtDate(rel.published_at) : '');
-          $('notes').textContent = (rel.body && rel.body.trim()) || 'No release notes yet.';
-        } else {
-          $('release-line').textContent = 'No release published yet.';
-          $('notes').textContent = 'Release notes will appear here with the first demo build.';
-        }
-      })
-      .catch(function (e) {
-        var er = $('release-error'); er.hidden = false;
-        er.textContent = 'Could not load release information right now. Please refresh in a moment.';
-        pending('win'); pending('mac');
-        $('release-line').textContent = ''; $('notes').textContent = '—';
+        return pickRelease(releasesFromPayload(list));
       });
+  }
+
+  function loadRelease() {
+    return fetchCommittedReleases().catch(function () {
+      return fetchGithubReleases();
+    }).then(function (rel) {
+      applyRelease(rel);
+    }).catch(function () {
+      var er = $('release-error'); er.hidden = false;
+      er.textContent = 'Could not load release information right now. Please refresh in a moment.';
+      pending('win'); pending('mac');
+      $('release-line').textContent = ''; $('notes').textContent = '—';
+    });
   }
 
   document.querySelectorAll('[data-copy]').forEach(function (btn) {
