@@ -141,6 +141,18 @@ test.describe('Marketing pages', () => {
     expect(csp).toMatch(/font-src 'self'/);
   });
 
+  test('pages do not log ignored frame-ancestors CSP warnings', async ({ page }) => {
+    const warnings = [];
+    page.on('console', (msg) => {
+      const text = msg.text();
+      if (/frame-ancestors/i.test(text) || /Content Security Policy/i.test(text)) warnings.push(text);
+    });
+    await page.goto('/');
+    await page.goto('/signup.html');
+    await page.goto('/privacy.html');
+    expect(warnings).toEqual([]);
+  });
+
   test('Greek passages on the landing mock use lang=grc', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('[lang="grc"]').first()).toBeVisible();
