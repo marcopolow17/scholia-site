@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Account &amp; downloads · Scholia</title>
-<meta name="description" content="Download Scholia for Windows or macOS. View checksums and sign out of your account.">
+<meta name="description" content="Download Scholia for Windows (macOS coming soon). View checksums and sign out of your account.">
 <link rel="canonical" href="https://almp.investmentsbymp.com/launcher.html">
 <meta name="theme-color" content="#f3eee6">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -144,15 +144,9 @@
       </section>
       <section class="panel" aria-labelledby="delete-h">
         <h3 id="delete-h">Delete my account</h3>
-        <p class="muted small">Permanently delete this Scholia account. Enter your password to confirm. If self-serve deletion is unavailable, email <a data-contact href="mailto:marco.poloni@investmentsbymp.com">marco.poloni@investmentsbymp.com</a> from your account address with the subject “Scholia account deletion” and we will delete the account.</p>
-        <div id="delete-alert" class="alert" role="alert" aria-live="polite" hidden></div>
-        <form id="delete-form" novalidate>
-          <div class="field">
-            <label for="delete-password">Password</label>
-            <input id="delete-password" name="password" type="password" autocomplete="current-password" required>
-          </div>
-          <button class="btn btn-danger" type="submit">Delete my account</button>
-        </form>
+        <p class="muted small">Self-serve deletion is not available on this site. To permanently delete your Scholia account, email us from the address on this account. We verify the request and delete the account within 30 days, except where a legal hold applies.</p>
+        <div id="delete-alert" class="alert alert-info" role="status">Email <a data-contact href="mailto:marco.poloni@investmentsbymp.com?subject=Scholia%20account%20deletion">marco.poloni@investmentsbymp.com</a> with the subject “Scholia account deletion”.</div>
+        <a class="btn btn-danger" data-contact id="delete-email-cta" href="mailto:marco.poloni@investmentsbymp.com?subject=Scholia%20account%20deletion">Email us to delete your account</a>
       </section>
     </div>
   </div>
@@ -176,7 +170,7 @@
       </div>
     </div>
     <div class="foot-bottom">
-      <span>© 2026 Scholia. Free demo for Windows and macOS.</span>
+      <span>© 2026 Scholia. Free demo for Windows; macOS coming soon.</span>
       <span>Investments by MP</span>
     </div>
   </div>

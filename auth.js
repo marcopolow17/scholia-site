@@ -39,8 +39,10 @@
         return r;
       });
     },
-    deleteUser: function (password) {
-      return api('/delete-user', { method: 'POST', body: { password: password } });
+    /* Managed Neon Auth does not enable self-serve deleteUser (POST /delete-user
+       returns 404 even with a valid session). Deletion is email-assisted. */
+    deleteUser: function () {
+      return Promise.resolve({ ok: false, status: 404, data: { code: 'NOT_SUPPORTED' } });
     },
     api: api
   };
@@ -190,15 +192,15 @@
           name: name,
           email: email,
           password: pw,
+          /* Neon Auth is configured for OTP verification and already emails one
+             6-digit code on sign-up. Do not also call send-verification-otp or
+             send-verification-email here — that produced duplicate messages
+             (code + extra links, including a broken link). */
           callbackURL: verifyCallbackUrl()
         }
       }).then(function (r) {
         if (r.ok) {
           rememberEmail(email);
-          /* Best-effort: also request a 6-digit code so both link and OTP work when available. */
-          api('/email-otp/send-verification-otp', {
-            body: { email: email, type: 'email-verification' }
-          }).catch(function () {});
           location.href = 'verify.html?email=' + encodeURIComponent(email);
           return;
         }
@@ -421,43 +423,6 @@
       });
     }
 
-    var resendLink = $('resend-link');
-    if (resendLink) {
-      resendLink.addEventListener('click', function () {
-        clearAlert();
-        var em = email || ($('email') && $('email').value.trim().toLowerCase()) || '';
-        if (!validEmail(em)) return show('error', 'Please enter your email address first.');
-        var btn = this;
-        btn.disabled = true;
-        api('/send-verification-email', {
-          body: { email: em, callbackURL: verifyCallbackUrl() }
-        }).then(function (r) {
-          if (r.ok) {
-            show('ok', 'A new verification link is on its way to ' + em + '.');
-          } else {
-            show(
-              'info',
-              msgOf(r, 'Could not send a link right now.') +
-                ' You can still use a 6-digit code from the Enter code tab.'
-            );
-          }
-          setTimeout(function () { btn.disabled = false; }, 30000);
-        }).catch(function () { btn.disabled = false; netErr(); });
-      });
-    }
-
-    /* Mode tabs */
-    document.querySelectorAll('[data-verify-mode]').forEach(function (tab) {
-      tab.addEventListener('click', function () {
-        var mode = tab.getAttribute('data-verify-mode');
-        document.querySelectorAll('[data-verify-mode]').forEach(function (t) {
-          t.setAttribute('aria-selected', String(t === tab));
-        });
-        document.querySelectorAll('.verify-panel').forEach(function (p) {
-          p.hidden = p.id !== 'panel-' + mode;
-        });
-      });
-    });
   }
 
   /* ---------- Password reset (code) ---------- */
