@@ -147,7 +147,9 @@ fi
 
 if ! git config --get user.name >/dev/null 2>&1; then git config user.name marcopolow17; fi
 if ! git config --get user.email >/dev/null 2>&1; then
-  GH_USER="$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"
+  GH_ID="$(gh api user --jq .id)"
+  GH_LOGIN="$(gh api user --jq .login)"
+  GH_USER="$GH_ID+$GH_LOGIN@users.noreply.github.com"
   git config user.email "$GH_USER"
 fi
 
