@@ -13,9 +13,9 @@
         {
           "name": "Scholia_1.0.1_x64-setup.exe",
           "platform": "Windows x64",
-          "size": "{{SIZE}}",
+          "size": 24923704,
           "browser_download_url": "https://github.com/marcopolow17/scholia-site/releases/download/demo-v1.0.1/Scholia_1.0.1_x64-setup.exe",
-          "digest": "sha256:{{SHA256}}"
+          "digest": "sha256:e38248346d58726044e651d4fafb24725e8c12a2c75cdac268fcfac1b549d7ca"
         }
       ]
     }
