@@ -6,18 +6,18 @@
 set -euo pipefail
 
 REPO='marcopolow17/scholia-site'
-BRANCH='prep/demo-v1.0.1-download'
-TAG='demo-v1.0.1'
-ASSET='Scholia_1.0.1_x64-setup.exe'
+BRANCH='prep/demo-v1.0.2-download'
+TAG='demo-v1.0.2'
+ASSET='Scholia_1.0.2_x64-setup.exe'
 URL="https://github.com/$REPO/releases/download/$TAG/$ASSET"
 
 die() { printf 'Error: %s\n' "$*" >&2; exit 1; }
 usage() {
   cat <<'EOF'
-Usage: publish-release.sh [--local-only] <path/to/Scholia_1.0.1_x64-setup.exe>
+Usage: publish-release.sh [--local-only] <path/to/Scholia_1.0.2_x64-setup.exe>
 
   <exe-path>    Publish the installer as a PUBLIC prerelease on marcopolow17/scholia-site,
-                update, commit and push prep/demo-v1.0.1-download, and open a pull request.
+                update, commit and push prep/demo-v1.0.2-download, and open a pull request.
                 Does not merge.
   --local-only  Only fill in size and SHA-256 in this checkout's releases.json.
                 Does not create a release, commit, push or open a pull request.
@@ -196,7 +196,7 @@ if [[ -n "$RELEASE" ]]; then
   ASSET_STATE="$(check_asset "$RELEASE")" || exit 1
 else
   ASSET_STATE=missing
-  NOTES="Scholia 1.0.1 demo for 64-bit Windows 10 and Windows 11 (x64).
+  NOTES="Scholia 1.0.2 demo for 64-bit Windows 10 and Windows 11 (x64).
 
 The installer is currently unsigned. If Windows SmartScreen shows \"Windows protected your PC\", click **More info**, then **Run anyway**.
 
@@ -210,7 +210,7 @@ The Mac version is coming soon.
 Release date: 2026-12-30"
   # Keep the release private until the installer has uploaded and been verified.
   gh release create "$TAG" --repo "$REPO" --prerelease --latest=false --draft \
-    --title "Scholia 1.0.1 demo" --notes "$NOTES"
+    --title "Scholia 1.0.2 demo" --notes "$NOTES"
 fi
 
 if [[ "$ASSET_STATE" == missing ]]; then
@@ -233,15 +233,15 @@ RELEASE="$(find_release)" || exit 1
 save_manifest
 git add -- releases.json
 if ! git diff --cached --quiet -- releases.json; then
-  git commit --only -m "Add Scholia 1.0.1 Windows installer size and checksum" -- releases.json
+  git commit --only -m "Add Scholia 1.0.2 Windows installer size and checksum" -- releases.json
 fi
 git push origin "HEAD:refs/heads/$BRANCH"
 
 PR_URL="$(gh pr list --repo "$REPO" --state open --head "$BRANCH" --base main --json url --jq '.[0].url // empty')"
 if [[ -z "$PR_URL" ]]; then
   PR_URL="$(gh pr create --repo "$REPO" --base main --head "$BRANCH" \
-    --title "Publish Scholia 1.0.1 Windows demo download" \
-    --body "Adds the Windows x64 installer for demo 1.0.1, hosted as a prerelease on this public website repository.
+    --title "Publish Scholia 1.0.2 Windows demo download" \
+    --body "Adds the Windows x64 installer for demo 1.0.2, hosted as a prerelease on this public website repository.
 
 - Size: $SIZE bytes
 - SHA-256: $SHA

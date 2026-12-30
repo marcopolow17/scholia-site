@@ -60,7 +60,7 @@ test.describe('Live smoke (read-only)', () => {
     expect(page.url()).toMatch(/next=launcher\.html/);
   });
 
-  test('live releases.json lists Windows 1.0.1 public download', async ({ request }) => {
+  test('live releases.json lists Windows 1.0.2 public download', async ({ request }) => {
     const res = await request.get('/releases.json');
     expect(res.ok()).toBeTruthy();
     const data = await res.json();

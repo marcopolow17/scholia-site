@@ -47,7 +47,7 @@ test.describe('Launcher account actions', () => {
     await expect(page.locator('h1')).toContainText(/download scholia/i);
     await expect(page.locator('#user-email')).toContainText('scholar@example.com');
     await expect(page.locator('#win-btn')).not.toHaveAttribute('aria-disabled', 'true');
-    await expect(page.locator('#win-btn')).toHaveAttribute('href', /Scholia_1\.0\.1_x64-setup\.exe/);
+    await expect(page.locator('#win-btn')).toHaveAttribute('href', /Scholia_1\.0\.2_x64-setup\.exe/);
     await expect(page.locator('#mac-btn')).toHaveText(/Mac coming soon/i);
     await expect(page.locator('#mac-btn')).toHaveAttribute('aria-disabled', 'true');
   });
