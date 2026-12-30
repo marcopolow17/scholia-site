@@ -26,8 +26,10 @@ Static marketing site, free account sign-up with email verification, and a gated
 
 Neon Auth (Managed Better Auth), project `scholia-web` (`small-brook-82372252`). Email + password with required verification. Custom SMTP sender: **Scholia** `<marco.poloni@investmentsbymp.com>`.
 
-- **Links:** primary verification emails use links when `email_verification_method` is `link`. Callback page: `auth-callback.html`.
-- **Codes:** `verify.html` still accepts 6-digit OTP via the email-otp API; signup also best-effort requests a code.
+- **Codes:** `email_verification_method` is `otp`. Sign-up sends **one** 6-digit code (Neon `send_verification_email_on_sign_up`). The site does not also call OTP or link APIs on create.
+- **Verify page:** `verify.html` accepts the code; “send a new code” is opt-in only.
+- **Callback:** `auth-callback.html` remains for any legacy verification links.
+- **Account deletion:** Managed Neon Auth does not support self-serve `POST /delete-user` (returns 404). The launcher offers an email-to-delete path instead.
 
 Trusted origins: `https://almp.investmentsbymp.com`, `https://marcopolow17.github.io`. Only the public auth URL is in the code — no secrets.
 
@@ -52,7 +54,7 @@ Edit `videos.json`. When the hero and gallery have no `src` or YouTube URL, the 
 
 ## Downloads
 
-The Download Launcher reads the committed `releases.json` first (GitHub Releases API is only a fallback). **Installers are not published yet.** Until they are, leave each asset’s `browser_download_url` empty, `size` at `0`, and `digest` empty — the page shows a disabled “Coming soon / build in progress” state and will not link to 404s.
+The Download Launcher reads the committed `releases.json` first (GitHub Releases API is only a fallback). **Windows 1.0.1 is published** as a public prerelease; macOS is still coming soon. For any platform that is not ready, leave that asset’s `browser_download_url` empty, `size` at `0`, and `digest` empty — the page shows a disabled “Coming soon / build in progress” state and will not link to 404s.
 
 ### When the GitHub release is published
 
@@ -77,8 +79,17 @@ This makes the installer **publicly downloadable** as a prerelease of `marcopolo
 ## Local preview & tests
 
 ```bash
-python3 -m http.server 8080
-npx playwright test
+npm ci
+npm run serve          # http://127.0.0.1:8080
+npm test               # Playwright (desktop, mobile, webkit)
+```
+
+QA inventory and branch matrix: [`docs/QA_MATRIX.md`](docs/QA_MATRIX.md).
+
+Live read-only smoke (do not create production accounts):
+
+```bash
+PLAYWRIGHT_BASE_URL=https://almp.investmentsbymp.com npx playwright test tests/live-smoke.spec.js --project=desktop
 ```
 
 Screenshots from Playwright land in `screenshots/`.

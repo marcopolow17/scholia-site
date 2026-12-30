@@ -113,7 +113,9 @@ test.describe('Marketing pages', () => {
     expect(body).toMatch(/30 days/i);
     expect(body).toMatch(/self-hosted/i);
     expect(body).toMatch(/Account & downloads/i);
-    expect(body).toMatch(/self-serve deletion/i);
+    expect(body).toMatch(/Scholia account deletion/i);
+    expect(body).not.toMatch(/self-serve deletion/i);
+    expect(body).toMatch(/Self-serve password-confirmed deletion is not available/i);
   });
 
   test('landing qualifies offline use and labels collaboration as a local preview', async ({ page }) => {
@@ -130,10 +132,22 @@ test.describe('Marketing pages', () => {
     // textContent includes closed <details> answers; innerText does not.
     const faqText = await page.locator('#faq').textContent();
     expect(faqText).not.toMatch(/published openly/i);
-    expect(faqText).toMatch(/open soon after final testing/i);
+    expect(faqText).not.toMatch(/open soon after final testing/i);
+    expect(faqText).toMatch(/Windows 1\.0\.1 demo is available now/i);
+    expect(faqText).toMatch(/macOS \(\.dmg\) is coming soon/i);
     const trust = await page.locator('#security').innerText();
     expect(trust).not.toMatch(/Neon Auth/i);
     expect(trust).toMatch(/secure account service/i);
+  });
+
+  test('marketing pages state Windows now and macOS coming soon', async ({ page }) => {
+    await page.goto('/');
+    const home = await page.locator('body').innerText();
+    expect(home).toMatch(/Windows now|Windows installer \(macOS coming soon\)|Free demo for Windows/i);
+    expect(home).toMatch(/macOS coming soon|macOS soon/i);
+    await page.goto('/pricing.html');
+    const pricing = await page.locator('main').innerText();
+    expect(pricing).toMatch(/Windows installer \(macOS coming soon\)/i);
   });
 
   test('mobile menu includes Log in', async ({ page }) => {
@@ -259,6 +273,8 @@ test.describe('Marketing pages', () => {
     expect(body).toMatch(/may be reset/i);
     expect(body).toMatch(/Account suspension and termination/i);
     expect(body).toMatch(/Account & downloads/i);
+    expect(body).toMatch(/Scholia account deletion/i);
+    expect(body).not.toMatch(/enter your password to confirm/i);
   });
 
   test('CSP no longer allows Google Fonts', async ({ page }) => {
@@ -360,13 +376,44 @@ test.describe('Auth UI', () => {
     await expect(page.locator('#alert')).toContainText(/password/i);
   });
 
-  test('verify page supports code and link panels', async ({ page }) => {
+  test('verify page is OTP-first with resend code', async ({ page }) => {
     await page.goto('/verify.html?email=scholar%40example.com');
     await expect(page.locator('#verify-email')).toHaveText('scholar@example.com');
     await expect(page.locator('#panel-code')).toBeVisible();
-    await page.getByRole('tab', { name: /email link/i }).click();
-    await expect(page.locator('#panel-link')).toBeVisible();
-    await expect(page.locator('#resend-link')).toBeVisible();
+    await expect(page.locator('#otp')).toBeVisible();
+    await expect(page.locator('#resend')).toBeVisible();
+    await expect(page.locator('#resend-link')).toHaveCount(0);
+    await expect(page.getByRole('tab', { name: /email link/i })).toHaveCount(0);
+    const copy = await page.locator('.auth-card').innerText();
+    expect(copy).toMatch(/single 6-digit code/i);
+  });
+
+  test('signup does not fire extra verification emails after create', async ({ page }) => {
+    const authCalls = [];
+    await page.route('**/sign-up/email', async (route) => {
+      authCalls.push('sign-up');
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ user: { id: 'u1', email: 'scholar@example.com', emailVerified: false } }),
+      });
+    });
+    await page.route('**/email-otp/send-verification-otp', async (route) => {
+      authCalls.push('otp');
+      await route.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
+    });
+    await page.route('**/send-verification-email', async (route) => {
+      authCalls.push('link');
+      await route.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
+    });
+    await page.goto('/signup.html');
+    await page.fill('#name', 'Test Scholar');
+    await page.fill('#email', 'scholar@example.com');
+    await page.fill('#password', 'securepass12');
+    await page.check('#terms');
+    await page.getByRole('button', { name: /create free account/i }).click();
+    await page.waitForURL(/verify\.html/);
+    expect(authCalls).toEqual(['sign-up']);
   });
 
   test('auth-callback page loads and handles error query', async ({ page }) => {
@@ -413,12 +460,17 @@ test.describe('Neon Auth connectivity', () => {
     await expect(page.locator('#alert')).toContainText(/valid email/i);
   });
 
-  test('live sign-up against Neon Auth (unique email)', async ({ page }) => {
+  test('live sign-up against Neon Auth (unique email, local only)', async ({ page }, testInfo) => {
+    const base = testInfo.project.use.baseURL || process.env.PLAYWRIGHT_BASE_URL || '';
+    // Never create accounts while pointed at the production marketing host.
+    test.skip(/almp\.investmentsbymp\.com/i.test(base), 'Skip Neon account creation on production host');
+
     const email = `scholia.pwtest.${Date.now()}@example.com`;
+    const password = 'TestPass123!';
     await page.goto('/signup.html');
     await page.fill('#name', 'Playwright User');
     await page.fill('#email', email);
-    await page.fill('#password', 'TestPass123!');
+    await page.fill('#password', password);
     await page.check('#terms');
     await page.getByRole('button', { name: /create free account/i }).click();
     // Success → verify page; or clear API error shown (rate limit / config)
@@ -427,6 +479,35 @@ test.describe('Neon Auth connectivity', () => {
     const alert = page.locator('#alert');
     if (onVerify) {
       await expect(page.locator('#verify-email')).toContainText(email);
+      // Best-effort cleanup: delete disposable test account if session exists.
+      await page.route('**/get-session', async (route) => route.continue()).catch(() => {});
+      try {
+        await page.evaluate(
+          async ({ auth, email: em, password: pw }) => {
+            await fetch(auth + '/sign-in/email', {
+              method: 'POST',
+              credentials: 'include',
+              headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+              body: JSON.stringify({ email: em, password: pw }),
+            });
+            await fetch(auth + '/delete-user', {
+              method: 'POST',
+              credentials: 'include',
+              headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+              body: JSON.stringify({ password: pw }),
+            });
+            await fetch(auth + '/sign-out', {
+              method: 'POST',
+              credentials: 'include',
+              headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+              body: '{}',
+            });
+          },
+          { auth: AUTH, email, password }
+        );
+      } catch {
+        /* cleanup is best-effort; unverified users may not delete without OTP */
+      }
     } else {
       await expect(alert).toBeVisible();
       // Must be a handled auth error, not a blank failure

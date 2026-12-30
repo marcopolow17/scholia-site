@@ -44,40 +44,8 @@
     $('logout-all-panel').addEventListener('click', function () { signOutAll(this); });
   }
 
-  var del = $('delete-form');
-  if (del) {
-    del.addEventListener('submit', function (ev) {
-      ev.preventDefault();
-      var pw = ($('delete-password') && $('delete-password').value) || '';
-      if (!pw) return showBox('delete-alert', 'error', 'Enter your password to delete this account.');
-      if (!window.confirm('Delete your Scholia account permanently? This cannot be undone.')) return;
-      var btn = del.querySelector('button[type=submit]');
-      if (btn) { btn.disabled = true; btn.dataset.label = btn.textContent; btn.textContent = 'Deleting…'; }
-      window.ScholiaAuth.deleteUser(pw).then(function (r) {
-        if (r.ok) {
-          return window.ScholiaAuth.signOut().catch(function () {}).then(function () {
-            location.replace('index.html');
-          });
-        }
-        if (btn) { btn.disabled = false; btn.textContent = btn.dataset.label || 'Delete my account'; }
-        if (r.status === 404 || r.status === 501) {
-          return showBox(
-            'delete-alert',
-            'error',
-            'Self-serve deletion is not available right now. Email marco.poloni@investmentsbymp.com from your account address and we will delete the account.'
-          );
-        }
-        if (r.status === 401 || r.status === 403) {
-          return showBox('delete-alert', 'error', 'Could not delete the account. Check your password and try again.');
-        }
-        var msg = (r.data && r.data.message) || 'Could not delete the account. Please try again.';
-        showBox('delete-alert', 'error', msg);
-      }).catch(function () {
-        if (btn) { btn.disabled = false; btn.textContent = btn.dataset.label || 'Delete my account'; }
-        showBox('delete-alert', 'error', 'Could not reach the account service. Check your connection and try again.');
-      });
-    });
-  }
+  /* Account deletion is email-assisted: Managed Neon Auth does not support
+     self-serve POST /delete-user (returns 404). The launcher shows a mailto CTA. */
 
   function fmtSize(n) {
     if (!n && n !== 0) return '—';

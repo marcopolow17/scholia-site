@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Verify your email · Scholia</title>
-<meta name="description" content="Verify your Scholia email with a 6-digit code or verification link.">
+<meta name="description" content="Verify your Scholia email with a 6-digit code.">
 <link rel="canonical" href="https://almp.investmentsbymp.com/verify.html">
 <meta name="theme-color" content="#f3eee6">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -47,23 +47,18 @@
     <ul>
       <li>Free demo — no credit card</li>
       <li>Reader, lexicon &amp; Greek AutoScan</li>
-      <li>Windows &amp; macOS</li>
+      <li>Windows now · macOS soon</li>
     </ul>
   </aside>
   <div class="auth-panel">
     <div class="auth-card">
       <span class="eyebrow">Email verification</span>
       <h1 style="margin-top:12px">Check your inbox</h1>
-      <p class="muted">We sent a message to <strong id="verify-email">your email address</strong>. Click the verification link in the email, or enter the 6-digit code below — both work.</p>
+      <p class="muted">We sent a single 6-digit code to <strong id="verify-email">your email address</strong>. Enter it below to verify your account.</p>
       <div id="alert" class="alert" role="alert" aria-live="polite" hidden></div>
       <p id="verify-link-status" class="muted small" hidden>Confirming your email…</p>
 
-      <div class="verify-modes" role="tablist" aria-label="Verification method">
-        <button type="button" role="tab" data-verify-mode="code" aria-selected="true" id="tab-code">Enter code</button>
-        <button type="button" role="tab" data-verify-mode="link" aria-selected="false" id="tab-link">Email link</button>
-      </div>
-
-      <div class="verify-panel" id="panel-code" role="tabpanel" aria-labelledby="tab-code">
+      <div class="verify-panel" id="panel-code" role="tabpanel">
         <form id="verify-form" novalidate>
           <div class="field" id="email-field" hidden>
             <label for="email">Email address</label>
@@ -72,18 +67,11 @@
           <div class="field">
             <label for="otp">Verification code</label>
             <input class="otp" id="otp" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" required placeholder="••••••" aria-describedby="otp-hint">
-            <div class="hint" id="otp-hint">Enter the 6-digit code from your email.</div>
+            <div class="hint" id="otp-hint">Enter the 6-digit code from your Scholia email (sender: Scholia &lt;marco.poloni@investmentsbymp.com&gt;).</div>
           </div>
           <button class="btn btn-primary btn-lg btn-block" type="submit">Verify email</button>
         </form>
         <p class="auth-alt">Didn’t get it? Check spam, or <button class="linkbtn" type="button" id="resend">send a new code</button>.</p>
-      </div>
-
-      <div class="verify-panel" id="panel-link" role="tabpanel" aria-labelledby="tab-link" hidden>
-        <p class="muted" style="margin-top:8px">Your Scholia email includes a verification link. Clicking it confirms your address and returns you to Scholia, then your Account &amp; downloads page.</p>
-        <p class="muted small">If the link expired, request a fresh one:</p>
-        <button class="btn btn-ghost btn-block" type="button" id="resend-link">Send verification link</button>
-        <p class="hint" style="margin-top:12px">Sender: Scholia &lt;marco.poloni@investmentsbymp.com&gt;. Prefer the code tab if the link does not arrive.</p>
       </div>
 
       <p class="auth-alt"><a href="login.html">Back to log in</a></p>
