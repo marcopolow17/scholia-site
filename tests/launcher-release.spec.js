@@ -145,7 +145,7 @@ async function expectComingSoon(page) {
   await expect(page.locator('#mac-meta')).toContainText(/Coming soon/i);
   await expect(page.locator('[data-copy="win-sha"]')).toBeHidden();
   await expect(page.locator('[data-copy="mac-sha"]')).toBeHidden();
-  await expect(page.locator('#win-hash-cmd')).toContainText('Scholia_1.0.2_x64-setup.exe');
+  await expect(page.locator('#win-hash-cmd')).toContainText('Scholia_1.0.3_x64-setup.exe');
   await expect(page.locator('#mac-h')).toHaveText('Mac');
 }
 
@@ -311,11 +311,11 @@ test.describe('Launcher release picking', () => {
     });
 
     const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'releases.json'), 'utf8'));
-    const release = manifest.releases.find((r) => r.tag_name === 'demo-v1.0.2');
+    const release = manifest.releases.find((r) => r.tag_name === 'demo-v1.0.3');
     expect(release).toBeTruthy();
-    const asset = release.assets.find((a) => a.name === 'Scholia_1.0.2_x64-setup.exe');
+    const asset = release.assets.find((a) => a.name === 'Scholia_1.0.3_x64-setup.exe');
     expect(asset.browser_download_url).toBe(
-      'https://github.com/marcopolow17/scholia-site/releases/download/demo-v1.0.2/Scholia_1.0.2_x64-setup.exe'
+      'https://github.com/marcopolow17/scholia-site/releases/download/demo-v1.0.3/Scholia_1.0.3_x64-setup.exe'
     );
 
     await page.goto('/launcher.html');
@@ -324,14 +324,14 @@ test.describe('Launcher release picking', () => {
       await expect(page.locator('#win-btn')).toHaveAttribute('href', asset.browser_download_url);
       await expect(page.locator('#win-btn')).not.toHaveAttribute('aria-disabled', 'true');
       await expect(page.locator('#win-sha')).toHaveText(asset.digest.slice(7));
-      await expect(page.locator('#win-meta')).toContainText('1.0.2');
+      await expect(page.locator('#win-meta')).toContainText('1.0.3');
       await expect(page.locator('#mac-btn')).toHaveAttribute('aria-disabled', 'true');
       await expect(page.locator('#pending')).toBeHidden();
     } else {
       await expectComingSoon(page);
     }
     await expect(page.locator('#release-line')).toContainText('December 30, 2026');
-    await expect(page.locator('#win-hash-cmd')).toHaveText('Get-FileHash .\\Scholia_1.0.2_x64-setup.exe');
+    await expect(page.locator('#win-hash-cmd')).toHaveText('Get-FileHash .\\Scholia_1.0.3_x64-setup.exe');
     await expect(page.locator('#mac-coming')).toHaveText(/Mac version of Scholia is coming soon/);
   });
 

@@ -133,7 +133,7 @@ test.describe('Marketing pages', () => {
     const faqText = await page.locator('#faq').textContent();
     expect(faqText).not.toMatch(/published openly/i);
     expect(faqText).not.toMatch(/open soon after final testing/i);
-    expect(faqText).toMatch(/Windows 1\.0\.2 demo is available now/i);
+    expect(faqText).toMatch(/Windows 1\.0\.3 demo is available now/i);
     expect(faqText).toMatch(/macOS \(\.dmg\) is coming soon/i);
     const trust = await page.locator('#security').innerText();
     expect(trust).not.toMatch(/Neon Auth/i);
