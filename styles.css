@@ -654,11 +654,13 @@ details p { margin: 12px 0 0; color: var(--slate); }
 .meta dt { color: var(--muted); }
 .meta dd { margin: 0; }
 .hash {
-  font-family: var(--mono); font-size: 0.76rem; word-break: break-all;
+  font-family: var(--mono); font-size: 0.76rem;
   background: var(--bg-2); border: 1px solid var(--line); border-radius: 8px;
   padding: 8px 10px; display: flex; justify-content: space-between; gap: 8px; align-items: flex-start;
 }
+.hash.is-ready { overflow-wrap: anywhere; }
 .hash button { flex: none; }
+.hash button[hidden] { display: none; }
 .pending {
   display: flex; gap: 14px; align-items: flex-start;
   background: var(--warn-bg); border: 1px solid var(--warn-line);
@@ -694,16 +696,26 @@ details p { margin: 12px 0 0; color: var(--slate); }
 
 /* Responsive */
 @media (max-width: 960px) {
-  .hero-grid, .seats, .auth-main, .feature-row, .feature-row.reverse > :first-child { grid-template-columns: 1fr; }
+  .hero-grid, .seats, .auth-main, .feature-row, .feature-row.reverse > :first-child { grid-template-columns: minmax(0, 1fr); }
   .feature-row.reverse > :first-child { order: 0; }
   .feature-grid, .pricing, .trust-grid { grid-template-columns: 1fr 1fr; }
   .steps, .video-gallery { grid-template-columns: 1fr 1fr; }
   .auth-aside { display: none; }
-  .seats { padding: 40px 28px; }
+  .seats { padding: 40px 28px; min-width: 0; }
+  .seats > * { min-width: 0; }
+  .seats .btn {
+    white-space: normal;
+    text-align: center;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    height: auto;
+    line-height: 1.35;
+  }
 }
 @media (max-width: 680px) {
   .wrap, .wrap-narrow { width: calc(100% - 32px); }
-  .feature-grid, .pricing, .steps, .dl-grid, .cols, .trust-grid, .video-gallery { grid-template-columns: 1fr; }
+  .seats { padding: 28px 18px; }
+  .feature-grid, .pricing, .steps, .dl-grid, .cols, .trust-grid, .video-gallery { grid-template-columns: minmax(0, 1fr); }
   .nav-links {
     display: none; position: absolute; top: var(--nav-h); left: 0; right: 0;
     flex-direction: column; align-items: flex-start; gap: 0;

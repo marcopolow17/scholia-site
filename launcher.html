@@ -73,7 +73,7 @@
           <div><h2>Windows</h2><span class="muted small">64-bit · Windows 10 or later</span></div>
         </div>
         <dl class="meta" id="win-meta"><dt>Version</dt><dd class="skeleton">—</dd><dt>File</dt><dd class="skeleton">—</dd><dt>Size</dt><dd class="skeleton">—</dd></dl>
-        <div><div class="small muted" style="margin-bottom:5px">SHA-256 checksum</div><div class="hash"><span id="win-sha" class="skeleton">—</span><button class="linkbtn small" type="button" data-copy="win-sha">Copy</button></div></div>
+        <div><div class="small muted" style="margin-bottom:5px">SHA-256 checksum</div><div class="hash" id="win-hash"><span id="win-sha" class="skeleton">—</span><button class="linkbtn small" type="button" data-copy="win-sha" hidden>Copy</button></div></div>
         <a class="btn btn-primary btn-lg" id="win-btn" aria-disabled="true" href="#">Download for Windows</a>
       </article>
       <article class="dl" id="dl-mac">
@@ -82,7 +82,7 @@
           <div><h2>macOS</h2><span class="muted small" id="mac-arch">macOS 12 or later</span></div>
         </div>
         <dl class="meta" id="mac-meta"><dt>Version</dt><dd class="skeleton">—</dd><dt>File</dt><dd class="skeleton">—</dd><dt>Size</dt><dd class="skeleton">—</dd></dl>
-        <div><div class="small muted" style="margin-bottom:5px">SHA-256 checksum</div><div class="hash"><span id="mac-sha" class="skeleton">—</span><button class="linkbtn small" type="button" data-copy="mac-sha">Copy</button></div></div>
+        <div><div class="small muted" style="margin-bottom:5px">SHA-256 checksum</div><div class="hash" id="mac-hash"><span id="mac-sha" class="skeleton">—</span><button class="linkbtn small" type="button" data-copy="mac-sha" hidden>Copy</button></div></div>
         <a class="btn btn-primary btn-lg" id="mac-btn" aria-disabled="true" href="#">Download for macOS</a>
       </article>
     </div>
@@ -97,8 +97,8 @@
         <h3 id="verify-h">Verify your download</h3>
         <p class="small muted">Compare the checksum of your downloaded file with the SHA-256 shown above.</p>
         <ol>
-          <li><strong>Windows:</strong> open PowerShell and run <span class="kbd" id="win-hash-cmd">Get-FileHash ~/Downloads/Scholia-Setup.exe -Algorithm SHA256</span></li>
-          <li><strong>macOS:</strong> open Terminal and run <span class="kbd" id="mac-hash-cmd">shasum -a 256 ~/Downloads/Scholia.dmg</span></li>
+          <li><strong>Windows:</strong> open PowerShell and run <span class="kbd" id="win-hash-cmd">Get-FileHash ~/Downloads/Scholia_1.0.0_x64-setup.exe -Algorithm SHA256</span></li>
+          <li><strong>macOS:</strong> open Terminal and run <span class="kbd" id="mac-hash-cmd">shasum -a 256 ~/Downloads/Scholia_1.0.0_universal.dmg</span></li>
         </ol>
       </section>
     </div>

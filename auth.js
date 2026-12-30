@@ -73,7 +73,20 @@
   function msgOf(r, fallback) {
     var d = r.data || {};
     if (r.status === 429) return 'Too many attempts. Please wait a minute and try again.';
-    return d.message || fallback;
+    var code = String(d.code || '');
+    var message = String(d.message || '').trim();
+    if (
+      code === 'VALIDATION_ERROR' ||
+      /\[body\./i.test(message) ||
+      /Invalid email/i.test(message)
+    ) {
+      return 'Please check your details and try again.';
+    }
+    if (!message || /^(Bad request|Internal server error|Unauthorized|Forbidden)$/i.test(message)) {
+      return fallback;
+    }
+    if (/^\[/.test(message)) return fallback;
+    return message;
   }
   function netErr() {
     show('error', 'Could not reach the account service. Check your connection and try again.');
@@ -169,7 +182,7 @@
       var terms = $('terms');
       if (!name) return show('error', 'Please enter your name.');
       if (!validEmail(email)) return show('error', 'Please enter a valid email address.');
-      if (pw.length < 12) return show('error', 'Your password must be at least 12 characters.');
+      if (!pw.trim() || pw.length < 12) return show('error', 'Your password must be at least 12 characters.');
       if (terms && !terms.checked) return show('error', 'Please accept the Terms of Service and Privacy Policy.');
       busy(su, true, 'Creating account…');
       api('/sign-up/email', {
@@ -203,7 +216,7 @@
   var li = $('login-form');
   if (li) {
     var q = new URLSearchParams(location.search);
-    if (q.get('next') === 'launcher.html') show('info', 'Please log in to open the Download Launcher.');
+    if (q.get('next') === 'launcher.html') show('info', 'Please log in to open Account & downloads.');
     if (q.get('verified') === '1') show('ok', 'Your email is verified. Log in to continue.');
     if (q.get('reset') === '1') show('ok', 'Your password was updated. Log in with your new password.');
     getSession().then(function (s) {
@@ -341,7 +354,7 @@
 
       return getSession().then(function (s) {
         if (s && s.user && s.user.emailVerified) {
-          show('ok', 'Email verified. Opening your Download Launcher…');
+          show('ok', 'Email verified. Opening Account & downloads…');
           if (copy) copy.textContent = 'You are verified. Redirecting…';
           if (status) status.textContent = 'Success';
           return goAfterVerify();
@@ -474,7 +487,7 @@
       var otp = $('otp').value.trim();
       var pw = $('password').value;
       if (!/^\d{6}$/.test(otp)) return show('error', 'Enter the 6-digit code from your email.');
-      if (pw.length < 12) return show('error', 'Your new password must be at least 12 characters.');
+      if (!pw.trim() || pw.length < 12) return show('error', 'Your new password must be at least 12 characters.');
       busy(f, true, 'Updating…');
       api('/email-otp/reset-password', {
         body: { email: resetEmail, otp: otp, password: pw }

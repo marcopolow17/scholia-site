@@ -141,6 +141,10 @@ async function expectComingSoon(page) {
   await expect(page.locator('#mac-sha')).toContainText(/Available when the build is published/i);
   await expect(page.locator('#win-meta')).toContainText(/Coming soon/i);
   await expect(page.locator('#mac-meta')).toContainText(/Coming soon/i);
+  await expect(page.locator('[data-copy="win-sha"]')).toBeHidden();
+  await expect(page.locator('[data-copy="mac-sha"]')).toBeHidden();
+  await expect(page.locator('#win-hash-cmd')).toContainText('Scholia_1.0.0_x64-setup.exe');
+  await expect(page.locator('#mac-hash-cmd')).toContainText('Scholia_1.0.0_universal.dmg');
 }
 
 test.describe('Launcher release picking', () => {
@@ -175,6 +179,10 @@ test.describe('Launcher release picking', () => {
     await expect(page.locator('#mac-hash-cmd')).toContainText('Scholia_1.0.0_aarch64.dmg');
     await expect(page.locator('#win-sha')).toHaveText(WIN_HASH);
     await expect(page.locator('#mac-sha')).toHaveText(MAC_HASH);
+    await expect(page.locator('[data-copy="win-sha"]')).toBeVisible();
+    await expect(page.locator('[data-copy="mac-sha"]')).toBeVisible();
+    await expect(page.locator('#win-hash')).toHaveClass(/is-ready/);
+    await expect(page.locator('#mac-hash')).toHaveClass(/is-ready/);
   });
 
   test('prefers a universal macOS dmg and labels Apple silicon and Intel', async ({ page }) => {

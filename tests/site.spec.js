@@ -112,6 +112,8 @@ test.describe('Marketing pages', () => {
     expect(body).toContain(CONTACT);
     expect(body).toMatch(/30 days/i);
     expect(body).toMatch(/self-hosted/i);
+    expect(body).toMatch(/Account & downloads/i);
+    expect(body).toMatch(/self-serve deletion/i);
   });
 
   test('landing qualifies offline use and labels collaboration as a local preview', async ({ page }) => {
@@ -144,6 +146,102 @@ test.describe('Marketing pages', () => {
     await expect(menuLogin).toHaveAttribute('href', 'login.html');
   });
 
+  test('mobile menu closes on Escape', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    const menuBtn = page.locator('.menu-btn');
+    await menuBtn.click();
+    await expect(menuBtn).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('Escape');
+    await expect(menuBtn).toHaveAttribute('aria-expanded', 'false');
+    await expect(menuBtn).toHaveAttribute('aria-label', /open menu/i);
+  });
+
+  for (const width of [320, 375, 414]) {
+    test(`university seats band fits viewport at ${width}px on home`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto('/');
+      const seats = page.locator('.seats').first();
+      await expect(seats).toBeVisible();
+      const box = await seats.boundingBox();
+      expect(box).toBeTruthy();
+      expect(box.width).toBeLessThanOrEqual(width + 1);
+      const overflow = await seats.evaluate((el) => {
+        const kids = Array.from(el.querySelectorAll('h2, .btn, p, li'));
+        return kids.every((node) => {
+          const r = node.getBoundingClientRect();
+          return r.right <= window.innerWidth + 1 && r.left >= -1;
+        });
+      });
+      expect(overflow).toBe(true);
+    });
+
+    test(`university seats band fits viewport at ${width}px on pricing`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto('/pricing.html');
+      const seats = page.locator('.seats').first();
+      await expect(seats).toBeVisible();
+      const overflow = await seats.evaluate((el) => {
+        const kids = Array.from(el.querySelectorAll('h2, .btn, p, li'));
+        return kids.every((node) => {
+          const r = node.getBoundingClientRect();
+          return r.right <= window.innerWidth + 1 && r.left >= -1;
+        });
+      });
+      expect(overflow).toBe(true);
+    });
+  }
+
+  test('pricing FAQ states every free account gets 30 Starter Credits', async ({ page }) => {
+    await page.goto('/pricing.html');
+    const faq = await page.locator('.faq').textContent();
+    expect(faq).toMatch(/30 Starter Credits/i);
+    expect(faq).toMatch(/enough to unlock one starter/i);
+    expect(faq).not.toMatch(/Credits are planned/i);
+  });
+
+  test('features page lists real theme names without Slate alone', async ({ page }) => {
+    await page.goto('/features.html');
+    const body = await page.locator('main').innerText();
+    expect(body).toMatch(/Bodleian Parchment/i);
+    expect(body).toMatch(/Oxford Slate/i);
+    expect(body).toMatch(/Scriptorium Obsidian/i);
+    expect(body).toMatch(/Nordic Frost/i);
+    expect(body).toMatch(/Kyoto Matcha/i);
+    expect(body).toMatch(/Oxbridge Burgundy/i);
+    expect(body).not.toMatch(/Bodleian · Slate/);
+  });
+
+  test('404 page uses root-relative assets', async ({ page }) => {
+    await page.goto('/404.html');
+    await expect(page.locator('link[rel="stylesheet"]')).toHaveAttribute('href', '/styles.css');
+    await expect(page.locator('script[src="/site.js"]')).toHaveCount(1);
+    await expect(page.locator('a.brand')).toHaveAttribute('href', '/index.html');
+  });
+
+  test('sitemap omits noindex pages', async ({ request }) => {
+    const res = await request.get('/sitemap.xml');
+    expect(res.ok()).toBeTruthy();
+    const xml = await res.text();
+    expect(xml).toContain('accessibility.html');
+    expect(xml).not.toContain('signup.html');
+    expect(xml).not.toContain('login.html');
+    expect(xml).not.toContain('privacy.html');
+    expect(xml).not.toContain('terms.html');
+  });
+
+  test('accessibility page has Open Graph tags', async ({ page }) => {
+    await page.goto('/accessibility.html');
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+      'content',
+      /Accessibility · Scholia/
+    );
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      'content',
+      /og-image\.png/
+    );
+  });
+
   test('legal pages do not say Neon Auth to visitors', async ({ page }) => {
     for (const path of ['/privacy.html', '/terms.html']) {
       await page.goto(path);
@@ -160,6 +258,7 @@ test.describe('Marketing pages', () => {
     expect(body).toMatch(/Demo accounts/i);
     expect(body).toMatch(/may be reset/i);
     expect(body).toMatch(/Account suspension and termination/i);
+    expect(body).toMatch(/Account & downloads/i);
   });
 
   test('CSP no longer allows Google Fonts', async ({ page }) => {
@@ -222,6 +321,38 @@ test.describe('Auth UI', () => {
     await expect(page.locator('#alert')).toContainText(/12 characters/i);
   });
 
+  test('signup rejects whitespace-only passwords', async ({ page }) => {
+    await page.goto('/signup.html');
+    await page.fill('#name', 'Test Scholar');
+    await page.fill('#email', 'scholar@example.com');
+    await page.fill('#password', '            ');
+    await page.check('#terms');
+    await page.getByRole('button', { name: /create free account/i }).click();
+    await expect(page.locator('#alert')).toContainText(/12 characters/i);
+  });
+
+  test('signup maps raw validation errors to a friendly message', async ({ page }) => {
+    await page.route('**/sign-up/email', async (route) => {
+      await route.fulfill({
+        status: 400,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          code: 'VALIDATION_ERROR',
+          message: '[body.email] Invalid email address',
+        }),
+      });
+    });
+    await page.goto('/signup.html');
+    await page.fill('#name', 'Test Scholar');
+    await page.fill('#email', 'scholar@example.com');
+    await page.fill('#password', 'securepass12');
+    await page.check('#terms');
+    await page.getByRole('button', { name: /create free account/i }).click();
+    await expect(page.locator('#alert')).toContainText(/check your details/i);
+    await expect(page.locator('#alert')).not.toContainText(/\[body\.email\]/i);
+    await expect(page.locator('#alert')).not.toContainText(/^Bad request$/i);
+  });
+
   test('login form validates empty password', async ({ page }) => {
     await page.goto('/login.html');
     await page.fill('#email', 'scholar@example.com');
@@ -243,6 +374,8 @@ test.describe('Auth UI', () => {
     await expect(page.locator('h1')).toContainText(/confirming your email/i);
     await expect(page.locator('#alert')).toContainText(/expired/i);
     await expect(page.locator('#callback-actions')).toBeVisible();
+    await expect(page.locator('#callback-actions a.btn-primary')).toHaveText(/^Log in$/i);
+    await expect(page.locator('#callback-actions a.btn-primary')).toHaveAttribute('href', 'login.html');
   });
 
   test('launcher redirects when signed out', async ({ page }) => {
