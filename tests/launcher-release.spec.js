@@ -1,5 +1,7 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
+const fs = require('fs');
+const path = require('path');
 
 const AUTH =
   'https://ep-young-forest-bo0vurlf.neonauth.c-11.us-east-2.aws.neon.tech/neondb/auth';
@@ -136,15 +138,15 @@ async function expectComingSoon(page) {
   await expect(winBtn).not.toHaveAttribute('href');
   await expect(macBtn).not.toHaveAttribute('href');
   await expect(winBtn).toHaveText(/Coming soon \/ build in progress/i);
-  await expect(macBtn).toHaveText(/Coming soon \/ build in progress/i);
+  await expect(macBtn).toHaveText(/Mac coming soon/i);
   await expect(page.locator('#win-sha')).toContainText(/Available when the build is published/i);
   await expect(page.locator('#mac-sha')).toContainText(/Available when the build is published/i);
   await expect(page.locator('#win-meta')).toContainText(/Coming soon/i);
   await expect(page.locator('#mac-meta')).toContainText(/Coming soon/i);
   await expect(page.locator('[data-copy="win-sha"]')).toBeHidden();
   await expect(page.locator('[data-copy="mac-sha"]')).toBeHidden();
-  await expect(page.locator('#win-hash-cmd')).toContainText('Scholia_1.0.0_x64-setup.exe');
-  await expect(page.locator('#mac-hash-cmd')).toContainText('Scholia_1.0.0_universal.dmg');
+  await expect(page.locator('#win-hash-cmd')).toContainText('Scholia_1.0.1_x64-setup.exe');
+  await expect(page.locator('#mac-h')).toHaveText('Mac');
 }
 
 test.describe('Launcher release picking', () => {
@@ -292,7 +294,7 @@ test.describe('Launcher release picking', () => {
     await expectComingSoon(page);
   });
 
-  test('committed releases.json is unpublished and fail-safe', async ({ page }) => {
+  test('committed releases.json renders its actual Windows release state', async ({ page }) => {
     await page.route(AUTH + '/get-session', async (route) => {
       await route.fulfill({
         status: 200,
@@ -308,10 +310,31 @@ test.describe('Launcher release picking', () => {
       });
     });
 
+    const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'releases.json'), 'utf8'));
+    const release = manifest.releases.find((r) => r.tag_name === 'demo-v1.0.1');
+    expect(release).toBeTruthy();
+    const asset = release.assets.find((a) => a.name === 'Scholia_1.0.1_x64-setup.exe');
+    expect(asset.browser_download_url).toBe(
+      'https://github.com/marcopolow17/scholia-site/releases/download/demo-v1.0.1/Scholia_1.0.1_x64-setup.exe'
+    );
+
     await page.goto('/launcher.html');
     await expect(page.locator('#user-email')).toHaveText('scholar@example.com');
-    await expectComingSoon(page);
+    if (typeof asset.size === 'number' && asset.size > 0 && /^sha256:[a-f0-9]{64}$/.test(asset.digest)) {
+      await expect(page.locator('#win-btn')).toHaveAttribute('href', asset.browser_download_url);
+      await expect(page.locator('#win-btn')).not.toHaveAttribute('aria-disabled', 'true');
+      await expect(page.locator('#win-sha')).toHaveText(asset.digest.slice(7));
+      await expect(page.locator('#win-meta')).toContainText('1.0.1');
+      await expect(page.locator('#mac-btn')).toHaveAttribute('aria-disabled', 'true');
+      await expect(page.locator('#pending')).toBeHidden();
+    } else {
+      await expectComingSoon(page);
+    }
+    await expect(page.locator('#release-line')).toContainText('December 30, 2026');
+    await expect(page.locator('#win-hash-cmd')).toHaveText('Get-FileHash .\\Scholia_1.0.1_x64-setup.exe');
+    await expect(page.locator('#mac-coming')).toHaveText(/Mac version of Scholia is coming soon/);
   });
+
 });
 
 test.describe('SEC-11 session cookie after login', () => {

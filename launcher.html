@@ -14,7 +14,7 @@
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="styles.css">
-<style>body.gated main,body.gated .site-footer{visibility:hidden}</style>
+<style>body.gated main,body.gated .site-footer{visibility:hidden}#mac-install[hidden],#mac-verify[hidden],#mac-coming[hidden]{display:none}</style>
 </head>
 <body class="gated">
 <a class="skip" href="#main">Skip to content</a>
@@ -70,7 +70,7 @@
       <article class="dl" id="dl-win">
         <div class="dl-top">
           <div class="os-icon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5l7.5-1v7H3zm8.5-1.2L21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zm8.5 0H21V21l-9.5-1.3z"/></svg></div>
-          <div><h2>Windows</h2><span class="muted small">64-bit · Windows 10 or later</span></div>
+          <div><h2>Windows</h2><span class="muted small">64-bit (x64) · Windows 10 or 11</span></div>
         </div>
         <dl class="meta" id="win-meta"><dt>Version</dt><dd class="skeleton">—</dd><dt>File</dt><dd class="skeleton">—</dd><dt>Size</dt><dd class="skeleton">—</dd></dl>
         <div><div class="small muted" style="margin-bottom:5px">SHA-256 checksum</div><div class="hash" id="win-hash"><span id="win-sha" class="skeleton">—</span><button class="linkbtn small" type="button" data-copy="win-sha" hidden>Copy</button></div></div>
@@ -79,7 +79,7 @@
       <article class="dl" id="dl-mac">
         <div class="dl-top">
           <div class="os-icon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.7c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9s-1.8-.8-3-.8c-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7 2-1.1 2.8-2.2c.9-1.3 1.2-2.5 1.3-2.6-.1 0-2.5-1-2.5-3.9zM14.2 5.8c.6-.8 1.1-1.9 1-3-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.5 2.7-1.3z"/></svg></div>
-          <div><h2>macOS</h2><span class="muted small" id="mac-arch">macOS 12 or later</span></div>
+          <div><h2>macOS</h2><span class="muted small" id="mac-arch">Coming soon</span></div>
         </div>
         <dl class="meta" id="mac-meta"><dt>Version</dt><dd class="skeleton">—</dd><dt>File</dt><dd class="skeleton">—</dd><dt>Size</dt><dd class="skeleton">—</dd></dl>
         <div><div class="small muted" style="margin-bottom:5px">SHA-256 checksum</div><div class="hash" id="mac-hash"><span id="mac-sha" class="skeleton">—</span><button class="linkbtn small" type="button" data-copy="mac-sha" hidden>Copy</button></div></div>
@@ -93,30 +93,39 @@
         <p class="muted small" id="release-line">Loading release information…</p>
         <div class="notes" id="notes">—</div>
       </section>
-      <section class="panel" aria-labelledby="verify-h">
-        <h3 id="verify-h">Verify your download</h3>
-        <p class="small muted">Compare the checksum of your downloaded file with the SHA-256 shown above.</p>
+      <section class="panel" aria-labelledby="win-h">
+        <h3 id="win-h">Install on Windows</h3>
+        <p class="small muted">Scholia requires <strong>64-bit Windows 10 or Windows 11</strong> (x64) and <strong>Microsoft Edge WebView2</strong>, the Windows component that displays the app. WebView2 comes preinstalled on Windows 11. On Windows 10, connect to the internet during installation so WebView2 can be installed if it is missing. You can also get it from <a href="https://developer.microsoft.com/microsoft-edge/webview2/" rel="noopener">Microsoft's WebView2 download page</a>.</p>
         <ol>
-          <li><strong>Windows:</strong> open PowerShell and run <span class="kbd" id="win-hash-cmd">Get-FileHash ~/Downloads/Scholia_1.0.0_x64-setup.exe -Algorithm SHA256</span></li>
-          <li><strong>macOS:</strong> open Terminal and run <span class="kbd" id="mac-hash-cmd">shasum -a 256 ~/Downloads/Scholia_1.0.0_universal.dmg</span></li>
+          <li>Download the Windows installer. It is usually saved in your <strong>Downloads</strong> folder.</li>
+          <li>Optionally, check the file using the steps below to make sure the download is complete.</li>
+          <li>Double-click the installer to open it.</li>
+          <li>This demo installer is <strong>unsigned for now</strong>, so Windows SmartScreen may show <strong>“Windows protected your PC”</strong>. If you downloaded it from this page, click <strong>More info</strong>, then <strong>Run anyway</strong>.</li>
+          <li>If you see a User Account Control prompt asking whether to allow the app to make changes, choose <strong>Yes</strong>.</li>
+          <li>Follow the setup steps, then open Scholia from the Start menu and sign in with this same account.</li>
         </ol>
+        <p class="small muted" style="margin-bottom:0">Work or school computers may block unsigned installers. If you don't see <strong>Run anyway</strong>, contact your IT administrator. If Smart App Control blocks the file, check its checksum first, then right-click the installer and choose <strong>Properties</strong>. If there is an <strong>Unblock</strong> box, tick it, select <strong>OK</strong>, and open the installer again.</p>
       </section>
     </div>
 
     <div class="cols">
-      <section class="panel" aria-labelledby="win-h">
-        <h3 id="win-h">Install on Windows</h3>
+      <section class="panel" aria-labelledby="verify-h">
+        <h3 id="verify-h">Check your download (optional)</h3>
+        <p class="small muted">A SHA-256 checksum is a unique code for a file. Checking it confirms that your copy matches the file we published.</p>
         <ol>
-          <li>Download the Windows installer and open it from your Downloads folder.</li>
-          <li>The demo build is <strong>not yet code-signed</strong>, so Microsoft Defender SmartScreen may show <em>“Windows protected your PC”</em>.</li>
-          <li>Click <strong>More info</strong>, confirm the app name, then click <strong>Run anyway</strong>.</li>
-          <li>If Smart App Control blocks the file, right-click the installer → <strong>Properties</strong> → tick <strong>Unblock</strong> → OK, then open it again.</li>
-          <li>Follow the setup steps, then launch Scholia from the Start menu and sign in with this account.</li>
+          <li id="win-verify">Open the Start menu, type <strong>PowerShell</strong>, and open it. Type <span class="kbd">cd ~/Downloads</span> and press Enter. Then paste this command and press Enter:
+            <div style="margin-top:8px;overflow-wrap:anywhere"><span class="kbd" id="win-hash-cmd">Get-FileHash .\Scholia_1.0.1_x64-setup.exe</span></div>
+          </li>
+          <li>Compare the code under <strong>Hash</strong> with the SHA-256 checksum shown above. Capital and lowercase letters are treated as the same.</li>
+          <li>If the two codes are different, don't open the file. Delete it and download it again from this page.</li>
+          <li id="mac-verify" hidden><strong>macOS:</strong> open Terminal and run <span class="kbd" id="mac-hash-cmd">shasum -a 256 ~/Downloads/Scholia_1.0.1_universal.dmg</span></li>
         </ol>
+        <p class="small muted" style="margin-bottom:0">If your browser saved the installer with a different name, such as <span class="kbd">Scholia_1.0.1_x64-setup (1).exe</span>, use that name in the command instead.</p>
       </section>
       <section class="panel" aria-labelledby="mac-h">
-        <h3 id="mac-h">Install on macOS</h3>
-        <ol>
+        <h3 id="mac-h">Mac</h3>
+        <p class="small muted" id="mac-coming">The Mac version of Scholia is coming soon.</p>
+        <ol id="mac-install" hidden>
           <li>Download the .dmg and double-click it, then drag <strong>Scholia</strong> into <strong>Applications</strong>.</li>
           <li>The demo build is <strong>not yet notarized</strong>, so macOS Gatekeeper may say the app cannot be opened.</li>
           <li>On macOS 15 and later: open <strong>System Settings → Privacy &amp; Security</strong>, scroll down, and click <strong>Open Anyway</strong> next to the Scholia message.</li>

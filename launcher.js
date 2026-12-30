@@ -85,7 +85,10 @@
     return (n / (1024 * 1024)).toFixed(1) + ' MB';
   }
   function fmtDate(s) {
-    try { return new Date(s).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' }); } catch (e) { return ''; }
+    try {
+      var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+      var d = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(s);
+      return d.toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' }); } catch (e) { return ''; }
   }
   function setMeta(id, version, file, size) {
     $(id).innerHTML = '';
@@ -97,8 +100,8 @@
   }
 
   function hashCommand(os, fileName) {
-    var file = fileName || (os === 'win' ? 'Scholia_1.0.0_x64-setup.exe' : 'Scholia_1.0.0_universal.dmg');
-    if (os === 'win') return 'Get-FileHash ~/Downloads/' + file + ' -Algorithm SHA256';
+    var file = fileName || (os === 'win' ? 'Scholia_1.0.1_x64-setup.exe' : 'Scholia_1.0.1_universal.dmg');
+    if (os === 'win') return 'Get-FileHash .\\' + file;
     return 'shasum -a 256 ~/Downloads/' + file;
   }
   function setHashCmd(os, fileName) {
@@ -127,7 +130,7 @@
   }
 
   function pending(os, version) {
-    setMeta(os + '-meta', version || '—', 'Coming soon', '—');
+    setMeta(os + '-meta', os === 'mac' ? '—' : (version || '—'), 'Coming soon', '—');
     $(os + '-sha').textContent = 'Available when the build is published';
     $(os + '-sha').classList.remove('skeleton');
     setChecksumUi(os, null);
@@ -135,7 +138,13 @@
     b.setAttribute('aria-disabled', 'true'); b.removeAttribute('href');
     b.textContent = 'Coming soon / build in progress';
     setHashCmd(os, null);
-    if (os === 'mac') setMacArch('macOS 12 or later');
+    if (os === 'mac') {
+      setMacArch('Coming soon');
+      b.textContent = 'Mac coming soon';
+      $('mac-coming').hidden = false;
+      $('mac-install').hidden = true;
+      $('mac-verify').hidden = true;
+    }
   }
 
   /* Fail-safe: only enable a download when URL, positive size, and SHA-256 are all real. */
@@ -159,7 +168,12 @@
     b.removeAttribute('aria-disabled'); b.href = asset.browser_download_url; b.rel = 'noopener';
     b.textContent = os === 'win' ? 'Download for Windows' : 'Download for macOS';
     setHashCmd(os, asset.name);
-    if (os === 'mac') setMacArch(macArchLabel(asset));
+    if (os === 'mac') {
+      setMacArch(macArchLabel(asset));
+      $('mac-coming').hidden = true;
+      $('mac-install').hidden = false;
+      $('mac-verify').hidden = false;
+    }
   }
 
   function resolveOs(os, asset, version, assets) {
@@ -235,7 +249,7 @@
 
   function applyRelease(rel) {
     var assets = rel ? (rel.assets || []) : [];
-    var version = rel ? (rel.tag_name || rel.name || '—') : null;
+    var version = rel ? (rel.version || rel.tag_name || rel.name || '—') : null;
     var win = pickWinAsset(assets);
     var mac = pickMacAsset(assets);
 
@@ -244,7 +258,8 @@
       resolveOs('mac', mac, version, assets)
     ]).then(function (states) {
       var bothReady = states[0] && states[1];
-      $('pending').hidden = !!bothReady;
+      var windowsOnly = states[0] && !mac;
+      $('pending').hidden = !!(bothReady || windowsOnly);
     });
 
     if (rel) {

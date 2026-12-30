@@ -64,6 +64,16 @@ Edit **only** `releases.json`. For each Windows (`.exe` or `.msi`) and macOS (`.
 
 Also set `published_at` (ISO timestamp) and update `body` / `updatedAt`. The launcher enables a download button only when URL, size, and SHA-256 are all present; anything incomplete stays “Coming soon”.
 
+### Publishing the Windows 1.0.1 demo
+
+On `prep/demo-v1.0.1-download`, run:
+
+```bash
+./publish-release.sh /path/to/Scholia_1.0.1_x64-setup.exe
+```
+
+This makes the installer **publicly downloadable** as a prerelease of `marcopolow17/scholia-site`, updates and pushes the preparation branch, and opens a pull request. It does not merge. Run it only when the final installer is approved. Add `--local-only` before the file path to update only the local `releases.json`.
+
 ## Local preview & tests
 
 ```bash
