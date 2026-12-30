@@ -2,6 +2,24 @@
   "updatedAt": "2026-12-30",
   "releases": [
     {
+      "tag_name": "demo-v1.0.3",
+      "name": "Scholia 1.0.3 demo",
+      "version": "1.0.3",
+      "draft": false,
+      "prerelease": true,
+      "published_at": "2026-12-30",
+      "body": "Scholia 1.0.3 demo for 64-bit Windows 10 and Windows 11 (x64). Keeps the Interlinear view available with downloaded Bibles, clears an old message after activating a licence, and checks and installs content without freezing the app. Hebrew interlinear for the Old Testament is still coming soon. The installer is currently unsigned. The Mac version is coming soon.",
+      "assets": [
+        {
+          "name": "Scholia_1.0.3_x64-setup.exe",
+          "platform": "Windows x64",
+          "size": 27440695,
+          "browser_download_url": "https://github.com/marcopolow17/scholia-site/releases/download/demo-v1.0.3/Scholia_1.0.3_x64-setup.exe",
+          "digest": "sha256:6dbd02eac91cdc6cb6d3f0822bd662bcc3793b262e2028d28de7f9cefbccbd62"
+        }
+      ]
+    },
+    {
       "tag_name": "demo-v1.0.2",
       "name": "Scholia 1.0.2 demo",
       "version": "1.0.2",

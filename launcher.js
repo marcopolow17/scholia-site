@@ -68,7 +68,7 @@
   }
 
   function hashCommand(os, fileName) {
-    var file = fileName || (os === 'win' ? 'Scholia_1.0.2_x64-setup.exe' : 'Scholia_1.0.2_universal.dmg');
+    var file = fileName || (os === 'win' ? 'Scholia_1.0.3_x64-setup.exe' : 'Scholia_1.0.3_universal.dmg');
     if (os === 'win') return 'Get-FileHash .\\' + file;
     return 'shasum -a 256 ~/Downloads/' + file;
   }
