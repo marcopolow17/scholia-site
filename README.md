@@ -54,7 +54,7 @@ Edit `videos.json`. When the hero and gallery have no `src` or YouTube URL, the 
 
 ## Downloads
 
-The Download Launcher reads the committed `releases.json` first (GitHub Releases API is only a fallback). **Windows 1.0.1 is published** as a public prerelease; macOS is still coming soon. For any platform that is not ready, leave that asset’s `browser_download_url` empty, `size` at `0`, and `digest` empty — the page shows a disabled “Coming soon / build in progress” state and will not link to 404s.
+The Download Launcher reads the committed `releases.json` first (GitHub Releases API is only a fallback). **Windows 1.0.2 is published** as a public prerelease; macOS is still coming soon. For any platform that is not ready, leave that asset’s `browser_download_url` empty, `size` at `0`, and `digest` empty — the page shows a disabled “Coming soon / build in progress” state and will not link to 404s.
 
 ### When the GitHub release is published
 
@@ -66,12 +66,12 @@ Edit **only** `releases.json`. For each Windows (`.exe` or `.msi`) and macOS (`.
 
 Also set `published_at` (ISO timestamp) and update `body` / `updatedAt`. The launcher enables a download button only when URL, size, and SHA-256 are all present; anything incomplete stays “Coming soon”.
 
-### Publishing the Windows 1.0.1 demo
+### Publishing the Windows 1.0.2 demo
 
-On `prep/demo-v1.0.1-download`, run:
+On `prep/demo-v1.0.2-download`, run:
 
 ```bash
-./publish-release.sh /path/to/Scholia_1.0.1_x64-setup.exe
+./publish-release.sh /path/to/Scholia_1.0.2_x64-setup.exe
 ```
 
 This makes the installer **publicly downloadable** as a prerelease of `marcopolow17/scholia-site`, updates and pushes the preparation branch, and opens a pull request. It does not merge. Run it only when the final installer is approved. Add `--local-only` before the file path to update only the local `releases.json`.

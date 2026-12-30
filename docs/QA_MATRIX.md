@@ -84,7 +84,7 @@ Legend for **Branches**: LO = logged out, LI = logged in verified, UV = unverifi
 | LNCH-01 | Launcher | Signed out | Redirect `login.html?next=launcher.html` | LO |
 | LNCH-02 | Launcher | Unverified session | Redirect verify | UV (mocked) |
 | LNCH-03 | Launcher | Verified session | Shows downloads, email, sessions | LI (mocked) |
-| LNCH-04 | Launcher | Windows download | Enabled for 1.0.1 HTTPS + size + SHA-256 | LI |
+| LNCH-04 | Launcher | Windows download | Enabled for 1.0.2 HTTPS + size + SHA-256 | LI |
 | LNCH-05 | Launcher | macOS download | “Mac coming soon” while no asset | LI |
 | LNCH-06 | Launcher | Copy SHA-256 | Clipboard / feedback | LI (mocked) |
 | LNCH-07 | Launcher | Sign out / Sign out all | Calls APIs; redirect login | LI (mocked) |
@@ -100,7 +100,7 @@ Legend for **Branches**: LO = logged out, LI = logged in verified, UV = unverifi
 | COPY-03 | Marketing | Demo domains | Contact real; demo emails `@example.com` only in tests | LO |
 | LIVE-01 | Live host | Page smoke | Marketing + auth pages HTTP 200; h1; no console CSP noise | LO |
 | LIVE-02 | Live host | `get-session` | Auth endpoint <500 | LO |
-| LIVE-03 | Live host | `releases.json` | Windows 1.0.1 public URL | LO |
+| LIVE-03 | Live host | `releases.json` | Windows 1.0.2 public URL | LO |
 
 ---
 

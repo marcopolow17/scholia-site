@@ -2,6 +2,24 @@
   "updatedAt": "2026-12-30",
   "releases": [
     {
+      "tag_name": "demo-v1.0.2",
+      "name": "Scholia 1.0.2 demo",
+      "version": "1.0.2",
+      "draft": false,
+      "prerelease": true,
+      "published_at": "2026-12-30",
+      "body": "Scholia 1.0.2 demo for 64-bit Windows 10 and Windows 11 (x64). Adds 10 downloadable Bibles and a library of 8 reference books, plus wider search and better comparison of downloaded Bibles. The installer is currently unsigned. The Mac version is coming soon.",
+      "assets": [
+        {
+          "name": "Scholia_1.0.2_x64-setup.exe",
+          "platform": "Windows x64",
+          "size": 27437825,
+          "browser_download_url": "https://github.com/marcopolow17/scholia-site/releases/download/demo-v1.0.2/Scholia_1.0.2_x64-setup.exe",
+          "digest": "sha256:94295f7b406868c6c8cad2265a6dafcf7465c1870f108306e30aecf0cf2255a9"
+        }
+      ]
+    },
+    {
       "tag_name": "demo-v1.0.1",
       "name": "Scholia 1.0.1 demo",
       "version": "1.0.1",
