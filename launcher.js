@@ -97,13 +97,20 @@
   }
 
   function hashCommand(os, fileName) {
-    var file = fileName || (os === 'win' ? 'Scholia-Setup.exe' : 'Scholia.dmg');
+    var file = fileName || (os === 'win' ? 'Scholia_1.0.0_x64-setup.exe' : 'Scholia_1.0.0_universal.dmg');
     if (os === 'win') return 'Get-FileHash ~/Downloads/' + file + ' -Algorithm SHA256';
     return 'shasum -a 256 ~/Downloads/' + file;
   }
   function setHashCmd(os, fileName) {
     var el = $(os + '-hash-cmd');
     if (el) el.textContent = hashCommand(os, fileName);
+  }
+  function setChecksumUi(os, sha) {
+    var box = $(os + '-hash');
+    var btn = document.querySelector('[data-copy="' + os + '-sha"]');
+    var ready = isValidSha(sha);
+    if (box) box.classList.toggle('is-ready', ready);
+    if (btn) btn.hidden = !ready;
   }
 
   function setMacArch(label) {
@@ -123,6 +130,7 @@
     setMeta(os + '-meta', version || '—', 'Coming soon', '—');
     $(os + '-sha').textContent = 'Available when the build is published';
     $(os + '-sha').classList.remove('skeleton');
+    setChecksumUi(os, null);
     var b = $(os + '-btn');
     b.setAttribute('aria-disabled', 'true'); b.removeAttribute('href');
     b.textContent = 'Coming soon / build in progress';
@@ -146,6 +154,7 @@
     setMeta(os + '-meta', version, asset.name, fmtSize(asset.size));
     $(os + '-sha').textContent = sha;
     $(os + '-sha').classList.remove('skeleton');
+    setChecksumUi(os, sha);
     var b = $(os + '-btn');
     b.removeAttribute('aria-disabled'); b.href = asset.browser_download_url; b.rel = 'noopener';
     b.textContent = os === 'win' ? 'Download for Windows' : 'Download for macOS';
